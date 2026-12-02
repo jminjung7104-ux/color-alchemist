@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>색채의 연금술사 - 고향물감 공방의 비밀 레시피</title>
+<meta name="description" content="색의 3속성과 색의 섞임을 익히는 색 섞기 게임. 스승님이 내가 만든 색의 색상·명도·채도를 평가해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf6ea; --card:#fffdf8; --line:#e3d5bb; --ink:#2b2118; --sub:#6d5a45;
+  --brown:#8a4a0e; --brown2:#b0691f; --purple:#4a2e7a; --purple2:#6b4aa3;
+  --good:#2f8a4a; --bad:#c0392b; --gold:#d9a441;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);
+  background:var(--bg) radial-gradient(circle at 20% 0%,#fff6dc 0,transparent 50%) fixed;min-height:100vh;
+  -webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+.jua,h1,h2,h3{font-family:'Jua','Gowun Dodum',sans-serif;font-weight:400}
+.hidden{display:none!important}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 14px;
+  background:rgba(251,246,234,.94);backdrop-filter:blur(6px);border-bottom:2px solid var(--line)}
+.topbar .logo{font-family:'Jua';font-size:20px;color:var(--purple);margin-right:auto;display:flex;align-items:center;gap:8px;cursor:pointer;border:0;background:none;padding:0}
+.topbar .logo i{display:inline-block;width:22px;height:22px;border-radius:50%;
+  background:conic-gradient(#e0242e,#f8d71b,#1e9a4d,#1a6fc0,#6b3c9c,#e0242e)}
+.tbtn{white-space:nowrap;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--ink)}
+.tbtn:hover{border-color:var(--brown2)}
+.tbtn b{color:var(--brown)}
+
+main{max-width:1080px;margin:0 auto;padding:14px 14px 40px}
+.screen{animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 4px 0 #eadcc2}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-family:'Jua';font-size:18px;color:#fff;background:var(--purple);
+  box-shadow:0 4px 0 #2e1b50;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #2e1b50}
+.btn.brown{background:var(--brown);box-shadow:0 4px 0 #5b2f07}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 #eadcc2}
+.btn.green{background:var(--good);box-shadow:0 4px 0 #1c5a2f}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- master character ---------- */
+.master{width:100%;height:auto;overflow:visible}
+.master .e-happy,.master .e-cough,.master .e-observe,.master .mo-happy,.master .mo-cough,.master .mo-observe,
+.master .m-mag,.master .m-puff,.master .m-spark,.master .m-sick{display:none}
+.master.st-happy .e-normal,.master.st-happy .mo-normal{display:none}
+.master.st-happy .e-happy,.master.st-happy .mo-happy,.master.st-happy .m-spark{display:inline}
+.master.st-cough .e-normal,.master.st-cough .mo-normal{display:none}
+.master.st-cough .e-cough,.master.st-cough .mo-cough,.master.st-cough .m-puff,.master.st-cough .m-sick{display:inline}
+.master.st-observe .e-normal,.master.st-observe .mo-normal{display:none}
+.master.st-observe .e-observe,.master.st-observe .mo-observe,.master.st-observe .m-mag{display:inline}
+.master .m-all{transform-origin:100px 220px}
+.master.st-happy .m-all{animation:bounce .5s ease 3}
+.master.st-cough .m-all{animation:shake .18s linear 8}
+.master.st-observe .m-mag{animation:peek 1.4s ease-in-out infinite;transform-origin:150px 160px}
+.master.st-cough .m-puff circle{animation:puff 1.4s ease-out infinite}
+.master.st-cough .m-puff circle:nth-child(2){animation-delay:.2s}
+.master.st-cough .m-puff circle:nth-child(3){animation-delay:.4s}
+.master.st-happy .m-spark{animation:twinkle .8s ease-in-out infinite alternate}
+.master.st-normal .m-all{animation:breathe 3s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px) scale(1.02)}}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
+@keyframes peek{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,4px)}}
+@keyframes puff{0%{opacity:.95;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(26px,-22px) scale(1.4)}}
+@keyframes twinkle{from{opacity:.3}to{opacity:1}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}
+
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 16px;font-size:17px;line-height:1.55;min-height:56px}
+.bubble::after{content:"";position:absolute;left:-14px;top:24px;border:8px solid transparent;border-right:12px solid var(--ink)}
+.bubble::before{content:"";position:absolute;left:-8px;top:26px;border:6px solid transparent;border-right:9px solid #fff;z-index:1}
+.bubble.cough{background:#f3fbe9;border-color:#5d7f3a}
+.bubble.happy{background:#fff8dd;border-color:#b98a12}
+.bubble .big{font-family:'Jua';font-size:19px;display:block;margin-bottom:2px;line-height:1.4}
+.bubble .cough-word{color:#5d7f3a;font-family:'Jua'}
+.bubble ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.bubble .hint{display:block;margin-top:8px;padding:8px 10px;background:#f4ecff;border-radius:10px;font-size:15px;color:var(--purple)}
+
+/* ---------- title ---------- */
+.title-wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;padding:20px}
+.title-wrap h1{font-size:clamp(38px,6vw,62px);margin:0;color:var(--purple);line-height:1.1;text-shadow:3px 3px 0 #f1d98a}
+.title-wrap .tag{font-family:'Jua';color:var(--brown);font-size:18px;margin-bottom:8px}
+.title-wrap p{color:var(--sub);font-size:17px;line-height:1.6}
+.name-row{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.name-row input{flex:1;min-width:160px;border:2px solid var(--line);border-radius:12px;padding:12px;font-size:17px;font-family:inherit;background:#fff}
+.title-art{position:relative;max-width:380px;width:100%;margin:0 auto}
+#titleMaster{position:relative;z-index:1;padding:8% 10% 0}
+.title-art .swirl{position:absolute;inset:6% 6%;border-radius:50%;
+  background:conic-gradient(#e0242e,#f07d1f,#f8d71b,#8dc63f,#1e9a4d,#0e8c8c,#1a6fc0,#2e3c99,#6b3c9c,#b03380,#e0242e);
+  filter:blur(1px);opacity:.25;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- story ---------- */
+.story{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:end;padding:18px}
+.story .scene{grid-column:1/-1}
+.story .controls{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.shops{width:100%;height:auto;display:block;border-radius:14px}
+
+/* ---------- map ---------- */
+.map-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
+.map-head h2{margin:0;font-size:28px;color:var(--purple)}
+.progress{flex:1;min-width:180px;height:14px;background:#efe3cb;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#e0242e,#f8d71b,#1e9a4d,#1a6fc0,#6b3c9c);transition:width .5s}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.stage{text-align:left;padding:14px;border:2px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 4px 0 #eadcc2;position:relative;color:var(--ink)}
+.stage:hover{border-color:var(--brown2);transform:translateY(-2px)}
+.stage .no{font-family:'Jua';color:var(--brown);font-size:14px}
+.stage h3{margin:2px 0 6px;font-size:21px}
+.stage p{margin:0;font-size:14px;color:var(--sub);line-height:1.45}
+.stage .chips{display:flex;gap:5px;margin-top:10px}
+.stage .chips span{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccb}
+.stage .done{position:absolute;right:12px;top:12px;background:var(--good);color:#fff;font-family:'Jua';font-size:13px;border-radius:999px;padding:3px 9px}
+.stage.special{background:linear-gradient(135deg,#fff7df,#f3ecff)}
+.stage.ending{background:linear-gradient(135deg,#fff0c2,#ffe1e1);border-color:#e1b54a}
+
+/* ---------- lab ---------- */
+.lab{display:grid;grid-template-columns:360px 1fr;gap:16px}
+.lab-left{display:flex;flex-direction:column;gap:12px}
+.order{padding:14px}
+.order .step-t{font-family:'Jua';color:var(--brown);font-size:15px}
+.order h3{margin:2px 0 8px;font-size:26px}
+.order .desc{font-size:15px;color:var(--sub);margin:8px 0 0;line-height:1.5}
+.order .rule{display:inline-block;margin-top:8px;font-size:13px;background:#f4ecff;color:var(--purple);border-radius:999px;padding:3px 10px}
+.order .count{float:right;font-family:'Jua';color:var(--sub);font-size:14px}
+.sample{display:flex;gap:10px;align-items:center}
+.sample .sw{width:86px;height:86px;border-radius:16px;border:3px solid var(--ink);box-shadow:inset 0 -8px 0 rgba(0,0,0,.12)}
+.sample .lbl{font-size:13px;color:var(--sub)}
+.master-box{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.lab-right{display:flex;flex-direction:column;gap:12px}
+.pot-area{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+.cauldron{width:100%;max-width:300px;margin:0 auto;display:block}
+.cauldron .liquid{transition:fill .5s ease}
+.cauldron .bub{opacity:0}
+.cauldron.full .bub{animation:bub 2.2s ease-in infinite}
+.cauldron.full .bub:nth-of-type(2){animation-delay:.7s}
+.cauldron.full .bub:nth-of-type(3){animation-delay:1.4s}
+@keyframes bub{0%{opacity:0;transform:translateY(0)}20%{opacity:.8}100%{opacity:0;transform:translateY(-26px)}}
+.cauldron .fire path{transform-origin:120px 200px;animation:flame .5s ease-in-out infinite alternate}
+.cauldron .fire path:nth-child(2){animation-delay:.15s}
+@keyframes flame{from{transform:scaleY(.85)}to{transform:scaleY(1.1)}}
+.cauldron.glow .rim{filter:drop-shadow(0 0 10px #ffe58a)}
+.mix-info .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;margin:6px 0}
+.mix-info .chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:15px}
+.mix-info .chip i{width:20px;height:20px;border-radius:50%;border:1px solid #0003}
+.mix-info .ratio{font-size:14px;color:var(--sub);min-height:20px}
+.mix-info .mine{display:flex;gap:10px;align-items:center;margin-top:8px}
+.mix-info .mine .sw{width:64px;height:64px;border-radius:14px;border:3px solid var(--ink);background:#eee}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions .btn{font-size:16px;padding:10px 14px}
+.paints{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px}
+.bottle{border:0;background:none;padding:0;width:84px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;color:var(--ink)}
+.bottle svg{width:64px;height:84px;transition:transform .12s}
+.bottle:hover svg{transform:translateY(-4px) rotate(-4deg)}
+.bottle:active svg{transform:translateY(2px)}
+.bottle span{font-family:'Jua';font-size:16px}
+.bottle b{position:absolute;top:0;right:6px;min-width:22px;height:22px;border-radius:11px;background:var(--brown);color:#fff;font-size:13px;line-height:22px;text-align:center;font-family:'Jua'}
+.bottle b:empty{display:none}
+.bottle:disabled{opacity:.3;cursor:not-allowed}
+.bottle .ban{position:absolute;top:28px;left:50%;transform:translateX(-50%);font-family:'Jua';font-size:12px;background:var(--bad);color:#fff;border-radius:6px;padding:1px 5px}
+.meters{padding:12px 14px}
+.meters h4{margin:0 0 6px;font-family:'Jua';font-weight:400;font-size:17px}
+.meter{display:grid;grid-template-columns:74px 1fr 92px;gap:8px;align-items:center;margin:14px 0}
+.meter .nm{font-family:'Jua';font-size:16px}
+.meter .nm small{display:block;font-family:'Gowun Dodum';font-size:11px;color:var(--sub)}
+.meter .bar{position:relative;height:22px;border-radius:6px;border:2px solid var(--ink)}
+.meter .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:2px}
+.meter .val{font-size:13px;color:var(--sub);line-height:1.35}
+.mk{position:absolute;width:0;height:0;transform:translateX(-50%);transition:left .4s ease}
+.mk.t{top:-11px;border:7px solid transparent;border-top:10px solid var(--ink)}
+.mk.m{bottom:-11px;border:7px solid transparent;border-bottom:10px solid var(--bad)}
+.legend{font-size:12px;color:var(--sub);display:flex;gap:14px}
+.legend b{color:var(--ink)} .legend .r{color:var(--bad)}
+.drop{position:fixed;z-index:50;width:18px;height:24px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:2px solid #0004;pointer-events:none}
+.save-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.save-row input{flex:1;min-width:120px;border:2px solid var(--line);border-radius:10px;padding:9px;font-family:inherit;font-size:15px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(43,33,24,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .box{background:var(--card);border-radius:22px;border:3px solid var(--ink);max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:20px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.modal h2{margin:0 0 10px;color:var(--purple)}
+.quiz-q{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.quiz-opts button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font-size:17px}
+.quiz-opts button:hover{border-color:var(--purple2)}
+.quiz-opts button.right{background:#e6f6ea;border-color:var(--good)}
+.quiz-opts button.wrong{background:#fdecea;border-color:var(--bad)}
+.dex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+.dex-item{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px;background:#fff;position:relative}
+.dex-item .sw{width:58px;height:58px;border-radius:12px;border:2px solid var(--ink)}
+.dex-item h4{margin:0;font-family:'Jua';font-weight:400;font-size:18px}
+.dex-item p{margin:2px 0 0;font-size:13px;color:var(--sub);line-height:1.4}
+.dex-item .tagg{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-right:3px;background:#f1e8d6;color:var(--brown)}
+.dex-item .muddy{position:absolute;top:-9px;right:8px;background:#6d5a45;color:#fff;font-family:'Jua';font-size:12px;border-radius:999px;padding:2px 8px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-size:14px}
+.seg button.on{background:var(--purple);color:#fff}
+
+/* ---------- wheel ---------- */
+.wheel-wrap{display:grid;grid-template-columns:1fr 330px;gap:16px}
+.wheel{width:100%;max-width:520px;display:block;margin:0 auto}
+.wheel .seg20{cursor:pointer;transition:transform .15s,opacity .2s;transform-origin:200px 200px}
+.wheel .seg20:hover{transform:scale(1.04)}
+.wheel .seg20.ask{stroke:#000;stroke-width:4}
+.wheel .seg20.ok{stroke:#fff;stroke-width:4}
+.wheel text{font-family:'Jua';font-size:15px;fill:var(--ink);pointer-events:none}
+.wheel .warm{stroke:#e07a1f} .wheel .cool{stroke:#1f5fb0} .wheel .neu{stroke:#9a9a9a}
+.pair{display:flex;gap:0;margin:10px 0;border-radius:14px;overflow:hidden;border:3px solid var(--ink);height:80px}
+.pair div{flex:1}
+.mixres{display:flex;align-items:center;gap:10px;font-size:15px}
+.mixres i{width:54px;height:54px;border-radius:12px;border:3px solid var(--ink);display:inline-block}
+
+/* ---------- window ---------- */
+.win-wrap{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:16px}
+.window-svg{width:100%;display:block;transition:filter .6s}
+.win-stage{padding:14px;border-radius:18px;background:linear-gradient(#e8e0d0,#d9cdb6);transition:background .6s}
+.win-stage.lit{background:radial-gradient(circle at 50% 20%,#fffbe6 0,#f3e2a8 40%,#cdb88a 100%)}
+.win-stage.lit .window-svg{filter:saturate(1.25) brightness(1.12) drop-shadow(0 0 18px rgba(255,240,170,.9))}
+.window-svg .cell{cursor:pointer;stroke:#2b2118;stroke-width:4;stroke-linejoin:round}
+.window-svg .cell:hover{opacity:.85}
+.pal{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.pal button{width:46px;height:46px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);position:relative;padding:0}
+.pal button.on{box-shadow:0 0 0 3px var(--purple);transform:scale(1.08)}
+.pal button small{position:absolute;bottom:-2px;right:-4px;font-size:10px;background:#fff;border-radius:5px;padding:0 3px;border:1px solid var(--line);color:var(--ink);font-family:'Jua'}
+.pal button.eraser{background:repeating-linear-gradient(45deg,#fff 0 6px,#eee 6px 12px)}
+.tally{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:14px}
+.tally span{border-radius:999px;padding:4px 10px;background:#fff;border:2px solid var(--line)}
+.tally .w{border-color:#e07a1f}.tally .c{border-color:#1f5fb0}
+textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;animation:fadein .3s}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:70;pointer-events:none;border-radius:2px;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin-top:24px}
+
+@media (max-width:820px){
+  .title-wrap,.story,.lab,.wheel-wrap,.win-wrap{grid-template-columns:1fr}
+  .story{grid-template-columns:110px 1fr}
+  .title-art{max-width:300px;margin:0 auto}
+  .pot-area{grid-template-columns:1fr}
+  .master-box{grid-template-columns:90px 1fr}
+  .meter{grid-template-columns:60px 1fr 78px}
+  .lab{display:flex;flex-direction:column}
+  .lab-left,.lab-right{display:contents}
+  #orderCard{order:1}.lab .master-box{order:2}.pot-area{order:3}.paints{order:4}.meters{order:5}
+  .cauldron{max-width:220px}
+  .win-wrap{display:flex;flex-direction:column}
+  .win-wrap>div:last-child{display:contents!important}
+  .win-wrap .order{order:1}.win-stage{order:2;max-width:280px;margin:0 auto;width:100%}
+  .win-wrap .master-box{order:3}#noteBox{order:4}
+  .bottle{width:62px}.bottle svg{width:50px;height:66px}
+  .paints{gap:4px;padding:10px 4px}
+}
+@media (max-width:520px){
+  .topbar{padding:6px 8px;gap:5px}
+  .topbar .logo{font-size:16px}
+  .tbtn{padding:5px 9px;font-size:13px;white-space:nowrap}
+  main{padding:10px 8px 30px}
+  .bubble{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="logo" id="goTitle" aria-label="처음 화면"><i></i>색채의 연금술사</button>
+  <button class="tbtn" id="goMap">지도</button>
+  <button class="tbtn" id="openDex">도감 <b id="dexCount">0</b></button>
+  <button class="tbtn" id="toggleSound" aria-label="소리 켜기/끄기">소리 켬</button>
+</div>
+
+<main id="app">
+
+<!-- TITLE -->
+<section class="screen" id="scr-title">
+  <div class="card title-wrap">
+    <div>
+      <div class="tag">2학년 미술 · 색의 3속성과 색의 섞임</div>
+      <h1>색채의<br>연금술사</h1>
+      <p>고향물감 공방의 스승님을 도와 비밀 레시피대로 색을 만들어요.<br>
+      스승님은 색의 <b>색상 · 명도 · 채도</b>를 꼼꼼히 관찰해요.<br>잘 만들면 웃지만, 잘못 만들면... <b>콜록콜록!</b></p>
+      <div class="name-row">
+        <input id="nameInput" maxlength="20" placeholder="제자 이름 또는 별명 (예: 아림이)" aria-label="제자 이름">
+      </div>
+      <div class="name-row">
+        <button class="btn" id="btnStart">게임 시작</button>
+        <button class="btn ghost hidden" id="btnContinue">이어 하기</button>
+      </div>
+    </div>
+    <div class="title-art"><div class="swirl"></div><div id="titleMaster"></div></div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="screen hidden" id="scr-story">
+  <div class="card story">
+    <div class="scene" id="storyScene"></div>
+    <div id="storyMaster"></div>
+    <div>
+      <div class="bubble" id="storyBubble"></div>
+      <div class="controls">
+        <button class="btn ghost" id="storySkip">건너뛰기</button>
+        <button class="btn" id="storyNext">다음 ▶</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="screen hidden" id="scr-map">
+  <div class="map-head">
+    <h2 id="mapTitle">연금술 수련 지도</h2>
+    <div class="progress" title="진행도"><i id="progBar" style="width:0"></i></div>
+    <span id="progText" class="jua"></span>
+  </div>
+  <div class="stages" id="stages"></div>
+  <p class="foot">활동지 4번 「게임으로 확인해요」를 채우며 플레이하세요. 기록은 이 기기의 브라우저에만 저장돼요.</p>
+</section>
+
+<!-- LAB -->
+<section class="screen hidden" id="scr-lab">
+  <div class="lab">
+    <div class="lab-left">
+      <div class="card order" id="orderCard"></div>
+      <div class="master-box">
+        <div id="labMaster"></div>
+        <div class="bubble" id="labBubble"></div>
+      </div>
+    </div>
+    <div class="lab-right">
+      <div class="card pot-area">
+        <div id="cauldronBox"></div>
+        <div class="mix-info">
+          <div class="jua" style="font-size:17px">가마솥에 넣은 물감</div>
+          <div class="chips" id="chips"></div>
+          <div class="ratio" id="ratio"></div>
+          <div class="mine"><div class="sw" id="mineSw"></div><div id="mineTxt" style="font-size:14px;color:var(--sub)">물감 병을 눌러<br>한 방울씩 넣어 보세요.</div></div>
+          <div class="actions">
+            <button class="btn ghost" id="btnUndo">한 방울 빼기</button>
+            <button class="btn ghost" id="btnClear">비우기</button>
+            <button class="btn brown" id="btnServe">스승님께 보여드리기</button>
+          </div>
+          <div class="save-row hidden" id="saveRow">
+            <input id="saveName" maxlength="14" placeholder="색 이름 짓기">
+            <button class="btn green" id="btnSave" style="font-size:16px;padding:9px 14px">도감에 담기</button>
+          </div>
+        </div>
+      </div>
+      <div class="card paints" id="paints"></div>
+      <div class="card meters" id="meters"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHEEL -->
+<section class="screen hidden" id="scr-wheel">
+  <div class="wheel-wrap">
+    <div class="card" style="padding:10px"><div id="wheelBox"></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card order">
+        <div class="step-t">스텝 5 · 20색상환</div>
+        <h3>보색 찾기</h3>
+        <p class="desc">보색은 20색상환에서 <b>서로 마주 보는 색</b>이에요. 스승님이 말하는 색의 보색을 색상환에서 눌러 보세요.</p>
+        <span class="count" id="wheelCount"></span>
+      </div>
+      <div class="master-box"><div id="wheelMaster"></div><div class="bubble" id="wheelBubble"></div></div>
+      <div class="card hidden" id="pairBox" style="padding:12px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WINDOW -->
+<section class="screen hidden" id="scr-window">
+  <div class="win-wrap">
+    <div class="win-stage" id="winStage"><div id="winBox"></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card order">
+        <div class="step-t">스페셜 · 고향물감 공방의 창</div>
+        <h3>스테인드글라스 칠하기</h3>
+        <p class="desc">색을 고르고 창의 칸을 눌러 칠해요. <b>난색</b>과 <b>한색</b>을 둘 다 써서, 두 곳의 느낌이 어떻게 다른지 관찰해 보세요.</p>
+        <div class="seg" style="margin-top:10px"><button class="on" id="palMine">내가 만든 색</button><button id="palWheel">20색상환</button></div>
+        <div class="pal" id="pal"></div>
+        <div class="tally" id="tally"></div>
+        <div class="actions">
+          <button class="btn ghost" id="btnLight">빛 비추기</button>
+          <button class="btn ghost" id="btnWinClear">모두 지우기</button>
+          <button class="btn brown" id="btnWinServe">스승님께 보여드리기</button>
+        </div>
+      </div>
+      <div class="master-box"><div id="winMaster"></div><div class="bubble" id="winBubble"></div></div>
+      <div class="card" id="noteBox" style="padding:12px">
+        <div class="jua" style="font-size:17px;margin-bottom:6px">관찰 메모 (활동지 ⑤)</div>
+        <textarea id="noteText" placeholder="난색으로 칠한 곳은 ... 한색으로 칠한 곳은 ..."></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENDING -->
+<section class="screen hidden" id="scr-ending">
+  <div class="card story">
+    <div class="scene" id="endScene"></div>
+    <div id="endMaster"></div>
+    <div>
+      <div class="bubble happy" id="endBubble"></div>
+      <div class="controls">
+        <button class="btn ghost" id="endDex">나의 연금술 기록</button>
+        <button class="btn" id="endMap">지도로</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+/* =========================================================
+   색 혼합 모델 (RYB 물감 모델)
+   - 빨강·노랑·파랑의 비율로 색상을 정하고(RYB 큐브 보간)
+   - 흰색·검정을 섞어 명도와 채도를 바꾼다.
+   - 빨강:노랑:파랑 = 1:1:1 이면 검정(무채색)이 된다.
+   ========================================================= */
+const CORN={'100':[0.89,0.13,0.15],'010':[1.0,0.86,0.08],'001':[0.08,0.42,0.80],
+ '110':[0.95,0.53,0.14],'101':[0.58,0.32,0.76],'011':[0.08,0.60,0.30],'111':[0.09,0.08,0.08],'000':[1,1,1]};
+function ryb2rgb(r,y,b){const o=[0,0,0];for(const k in CORN){const c=CORN[k];
+  const w=(k[0]==='1'?r:1-r)*(k[1]==='1'?y:1-y)*(k[2]==='1'?b:1-b);for(let i=0;i<3;i++)o[i]+=w*c[i];}return o;}
+function mix(n){const R=n.R||0,Y=n.Y||0,B=n.B||0,W=n.W||0,K=n.K||0;const c=R+Y+B,N=c+W+K;if(!N)return null;
+  let C=[0,0,0];if(c){const m=Math.max(R,Y,B);C=ryb2rgb(R/m,Y/m,B/m);}
+  const wc=c,ww=W*0.7,wk=K,T=wc+ww+wk;return [0,1,2].map(i=>(C[i]*wc+ww+0.06*wk)/T);}
+const lin=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);
+const gam=v=>v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;
+function toLab(rgb){const [r,g,b]=rgb.map(lin);const X=(0.4124*r+0.3576*g+0.1805*b)/0.95047,Y=0.2126*r+0.7152*g+0.0722*b,Z=(0.0193*r+0.1192*g+0.9505*b)/1.08883;
+  const f=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;const L=116*f(Y)-16,a=500*(f(X)-f(Y)),bb=200*(f(Y)-f(Z));
+  return {L,a,b:bb,C:Math.hypot(a,bb),h:(Math.atan2(bb,a)*180/Math.PI+360)%360};}
+function lab2rgb(L,a,b){const fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200;const fi=t=>t**3>0.008856?t**3:(t-16/116)/7.787;
+  const X=fi(fx)*0.95047,Y=fi(fy),Z=fi(fz)*1.08883;
+  const r=3.2406*X-1.5372*Y-0.4986*Z,g=-0.9689*X+1.8758*Y+0.0415*Z,bl=0.0557*X-0.2040*Y+1.0570*Z;
+  return [r,g,bl].map(v=>Math.max(0,Math.min(1,gam(Math.max(0,v)))));}
+const hex=rgb=>'#'+rgb.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
+const h2rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+
+/* 20색상환 (활동지와 같은 색, 빨강부터 시계 방향) */
+const WHEEL=[['빨강','#e0242e'],['다홍','#ec4a2a'],['주황','#f07d1f'],['귤색','#f6a51c'],['노랑','#f8d71b'],['노랑연두','#c9d52a'],['연두','#8dc63f'],['풀색','#5baf45'],['녹색','#1e9a4d'],['초록','#11916f'],['청록','#0e8c8c'],['바다','#1386b0'],['파랑','#1a6fc0'],['감청','#2a56b5'],['남색','#2e3c99'],['남보라','#4b3a99'],['보라','#6b3c9c'],['붉은보라','#8e3a95'],['자주','#b03380'],['연지','#cf2c5a']];
+const WLAB=WHEEL.map(w=>toLab(h2rgb(w[1])));
+const groupOfIdx=i=>i<=4?'난색':(i>=10&&i<=14)?'한색':'중성색';
+function nearestIdx(h){let best=0,bd=999;WLAB.forEach((l,i)=>{const d=Math.abs(((h-l.h+540)%360)-180);if(d<bd){bd=d;best=i;}});return best;}
+function describe(rgb){const l=toLab(rgb);const achro=l.C<8;const idx=achro?-1:nearestIdx(l.h);
+  return {L:l.L,C:l.C,h:l.h,achro,idx,hueName:achro?'무채색':WHEEL[idx][0],group:achro?'무채색':groupOfIdx(idx)};}
+/* 흰색·검정은 색상을 바꾸지 않으므로(활동지: 색상 '그대로'), 섞은 색의 색상 이름은 세 원색 비율로 정한다 */
+function describeMix(c){const rgb=mix(c);if(!rgb)return null;const d=describe(rgb);const base={R:c.R||0,Y:c.Y||0,B:c.B||0};
+  if(!d.achro&&base.R+base.Y+base.B){const bl=toLab(mix(base));if(bl.C>=8){d.idx=nearestIdx(bl.h);d.hueName=WHEEL[d.idx][0];d.group=groupOfIdx(d.idx);}}return d;}
+const val10=L=>(L/10).toFixed(1);            // 명도 0~10
+const chr=C=>Math.round(C/6);                  // 채도 0~14 정도
+
+/* =========================================================
+   물감, 스텝, 주문
+   ========================================================= */
+const PAINTS=[{k:'R',name:'빨강'},{k:'Y',name:'노랑'},{k:'B',name:'파랑'},{k:'W',name:'흰색'},{k:'K',name:'검정'}];
+PAINTS.forEach(p=>p.hex=hex(mix({[p.k]:1})));
+const PN=Object.fromEntries(PAINTS.map(p=>[p.k,p.name]));
+const MAXDROP=15;
+
+const STEPS=[
+ {id:'s0',no:'시범',title:'스승님의 시범',sub:'세 원색을 1 : 1 : 1로',
+  intro:'잘 보거라. 빨강, 노랑, 파랑을 한 방울씩 똑같이 섞어 보마.',demo:true,
+  rule:{need:['R','Y','B'],ban:['W','K']},ruleTxt:'빨강·노랑·파랑만 사용',
+  orders:[{name:'검정',recipe:{R:1,Y:1,B:1},desc:'스승님의 시범처럼 세 원색을 똑같이 섞어 보렴.',hint:'빨강, 노랑, 파랑을 한 방울씩 똑같이!'}],
+  quiz:[{q:'빨강 : 노랑 : 파랑을 1 : 1 : 1로 섞었더니 어떤 색이 되었니?',opts:['흰색','검정','주황'],a:1,why:'세 원색을 똑같이 섞으면 색기가 사라져서 검정이 된단다.'},
+        {q:'이 검정은 유채색일까, 무채색일까?',opts:['유채색','무채색'],a:1,why:'흰색·회색·검정처럼 색상과 채도가 없고 명도만 있는 색을 무채색이라 하지.'}]},
+ {id:'s1',no:'스텝 1',title:'이웃한 두 색 섞기',sub:'주황 · 초록 · 보라',
+  intro:'스텝 1이다. 두 색을 섞으면 그 사이, 즉 두 색의 중간 색이 된단다. 활동지의 ‘빨강 + 노랑 → 주황’처럼 원색 둘을 섞어 주문서의 색을 만들어 보거라.',
+  rule:{need:[],ban:['W','K']},ruleTxt:'흰색·검정 없이',
+  orders:[{name:'주황',recipe:{R:1,Y:1},desc:'해 질 녘 하늘 같은 따뜻한 색',hint:'빨강과 노랑, 두 원색을 섞어 봐.'},
+          {name:'초록',recipe:{Y:1,B:1},desc:'봄 새싹처럼 싱그러운 색',hint:'노랑과 파랑을 섞으면 어떨까?'},
+          {name:'보라',recipe:{R:1,B:1},desc:'마법 물약 같은 신비로운 색',hint:'빨강과 파랑을 섞어 보렴.'}],
+  quiz:[{q:'이웃한 두 색(예: 빨강 + 노랑)을 섞으면 색상은 어떻게 될까?',opts:['두 색의 중간 색이 된다','색기가 사라진다','처음 색 그대로다'],a:0,why:'빨강 + 노랑 → 주황처럼 두 색의 중간 색이 되지. 채도는 조금 낮아진단다.'}]},
+ {id:'s2',no:'스텝 2',title:'검정 섞기',sub:'인디고 · 다크 그린 · 와인',
+  intro:'스텝 2. 이번엔 검정을 넣어 어둡고 깊은 색을 만들 차례야. 검정을 꼭 넣어야 한다!',
+  rule:{need:['K'],ban:['W']},ruleTxt:'검정을 꼭 넣기 · 흰색 금지',
+  orders:[{name:'인디고',recipe:{R:1,B:2,K:1},desc:'깊은 밤하늘 같은 짙은 남빛',hint:'파랑을 많이, 빨강은 조금, 그리고 검정 한 방울.'},
+          {name:'다크 그린',recipe:{Y:1,B:1,K:1},desc:'깊은 숲속 같은 어두운 초록',hint:'노랑과 파랑으로 초록을 만들고 검정 한 방울.'},
+          {name:'와인',recipe:{R:2,B:1,K:1},desc:'포도주처럼 어둡고 붉은색',hint:'빨강을 많이, 파랑은 조금, 그리고 검정 한 방울.'}],
+  quiz:[{q:'검정을 섞었더니 명도는 어떻게 되었니?',opts:['높아진다 ↑ (밝아진다)','낮아진다 ↓ (어두워진다)'],a:1,why:'검정에 가까워질수록 명도는 낮아진단다.'},
+        {q:'그럼 채도는?',opts:['높아진다 ↑ (선명해진다)','낮아진다 ↓ (탁해진다)'],a:1,why:'다른 색(검정)이 섞이면 선명함이 줄어 채도가 낮아지지.'}]},
+ {id:'s3',no:'스텝 3',title:'흰색 섞기 (파스텔)',sub:'로즈 핑크 · 라벤더 · 스카이 블루',
+  intro:'스텝 3. 흰색을 섞어 부드러운 파스텔 색을 만들자. 검정은 넣지 마라!',
+  rule:{need:['W'],ban:['K']},ruleTxt:'흰색을 꼭 넣기 · 검정 금지',
+  orders:[{name:'로즈 핑크',recipe:{R:1,W:2},desc:'장미 꽃잎 같은 부드러운 분홍',hint:'빨강 한 방울에 흰색을 두세 방울.'},
+          {name:'라벤더',recipe:{R:1,B:1,W:3},desc:'라벤더 꽃 같은 연한 보라',hint:'보라(빨강 + 파랑)를 만들고 흰색을 듬뿍.'},
+          {name:'스카이 블루',recipe:{B:1,W:3},desc:'맑게 갠 하늘 같은 연한 파랑',hint:'파랑 한 방울에 흰색을 서너 방울.'}],
+  quiz:[{q:'흰색을 섞어 파스텔 색을 만들었지. 명도는 어떻게 되었니?',opts:['높아진다 ↑ (밝아진다)','낮아진다 ↓ (어두워진다)'],a:0,why:'흰색에 가까워질수록 명도는 높아진단다.'},
+        {q:'그럼 채도는?',opts:['높아진다 ↑ (선명해진다)','낮아진다 ↓ (탁해진다)'],a:1,why:'밝아지긴 했지만 흰색이 섞여 원래의 선명함은 줄었지. 채도는 낮아진단다.'}]},
+ {id:'s4',no:'스텝 4',title:'탁한 색 만들기',sub:'갈색 · 올리브 · 잿빛 회색',
+  intro:'스텝 4. 보색이나 세 원색을 섞으면 색이 탁해지지. 검정 없이 세 원색으로 탁한 색을 만들어 보거라.',
+  rule:{need:['R','Y','B'],ban:['K']},ruleTxt:'빨강·노랑·파랑 모두 넣기 · 검정 금지',
+  orders:[{name:'갈색',recipe:{R:2,Y:2,B:1},desc:'갓 구운 빵 같은 따뜻한 갈색',hint:'주황(빨강 + 노랑)을 만들고, 그 보색인 파랑을 아주 조금.'},
+          {name:'올리브',recipe:{R:1,Y:2,B:1},desc:'올리브 열매 같은 탁한 노란 초록',hint:'노랑을 많이 넣고, 노랑과 마주 보는 쪽(남색·보라 계열)의 색을 조금. 여기서는 빨강 + 파랑으로 그 색을 대신하자.'},
+          {name:'잿빛 회색',recipe:{R:1,Y:1,B:1,W:3},desc:'비 오는 날 하늘 같은 회색',hint:'세 원색을 똑같이 섞어 검정을 만들고, 흰색으로 밝혀 봐.'}],
+  quiz:[{q:'보색이나 세 원색을 섞으면 채도는 어떻게 될까?',opts:['조금 낮아진다','크게 낮아진다 (탁해진다)','높아진다'],a:1,why:'색기가 서로 지워져서 채도가 크게 낮아지고, 무채색에 가까운 탁한 색이 된단다.'}]}
+];
+STEPS.forEach(s=>s.orders.forEach(o=>o.hex=hex(mix(o.recipe))));
+const recipeTxt=r=>['R','Y','B','W','K'].filter(k=>r[k]).map(k=>`${PN[k]} ${r[k]}`).join(' + ');
+const ratioTxt=r=>{const ks=['R','Y','B','W','K'].filter(k=>r[k]);return ks.length>1?`${ks.map(k=>PN[k]).join(' : ')} = ${ks.map(k=>r[k]).join(' : ')}`:'';};
+
+/* =========================================================
+   저장
+   ========================================================= */
+const KEY='color-alchemist-v1';
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||typeof st!=='object')st={};
+st={name:'',done:{},dex:[],win:Array(27).fill(null),note:'',sound:true,...st};
+if(!Array.isArray(st.win)||st.win.length!==27)st.win=Array(27).fill(null);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+/* =========================================================
+   소리
+   ========================================================= */
+let AC=null;
+function ac(){if(!st.sound)return null;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){return null}return AC;}
+function tone(f,d,type='sine',v=.15,t0=0,f2){const a=ac();if(!a)return;const t=a.currentTime+t0;const o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+0.02);}
+function noise(d,t0,freq,v){const a=ac();if(!a)return;const t=a.currentTime+t0;const len=Math.floor(a.sampleRate*d);const buf=a.createBuffer(1,len,a.sampleRate);
+  const ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+  const s=a.createBufferSource();s.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=0.9;
+  const g=a.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);s.connect(bp).connect(g).connect(a.destination);s.start(t);}
+const sPlop=()=>tone(700,.14,'sine',.18,0,220);
+const sClick=()=>tone(520,.05,'triangle',.08);
+const sCough=()=>{[0,.32,.62].forEach((t,i)=>{noise(.2,t,700+i*120,.5);tone(170-i*15,.16,'sawtooth',.05,t);});};
+const sYay=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.1));};
+const sHmm=()=>{tone(220,.25,'sine',.06,0,260);tone(260,.3,'sine',.06,.3,230);};
+
+/* =========================================================
+   그림 (SVG)
+   ========================================================= */
+function masterSVG(){return `<svg class="master st-normal" viewBox="0 0 200 230" role="img" aria-label="스승님">
+<g class="m-all">
+ <path d="M38 232 Q44 176 100 168 Q156 176 162 232 Z" fill="#5b3a8c"/>
+ <path d="M80 171 L100 196 L120 171 Z" fill="#f3e6c8"/>
+ <path d="M64 232 L72 198 L128 198 L136 232 Z" fill="#8a4a0e"/>
+ <circle cx="84" cy="212" r="4" fill="#e0242e"/><circle cx="98" cy="220" r="3.5" fill="#f8d71b"/><circle cx="114" cy="210" r="4" fill="#1a6fc0"/><circle cx="122" cy="222" r="3" fill="#1e9a4d"/>
+ <circle cx="50" cy="122" r="10" fill="#efc29b"/><circle cx="150" cy="122" r="10" fill="#efc29b"/>
+ <circle cx="100" cy="118" r="50" fill="#f5cfa8"/>
+ <circle class="m-sick" cx="100" cy="118" r="50" fill="#8fc26a" opacity=".38"/>
+ <circle class="m-cheek" cx="70" cy="136" r="9" fill="#f29b9b" opacity=".5"/><circle class="m-cheek" cx="130" cy="136" r="9" fill="#f29b9b" opacity=".5"/>
+ <path d="M66 97 Q80 88 92 96" stroke="#f4f1ea" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <path d="M108 96 Q120 88 134 97" stroke="#f4f1ea" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <g class="e-normal" fill="#2b1d12"><circle cx="80" cy="113" r="4.5"/><circle cx="120" cy="113" r="4.5"/></g>
+ <g class="e-happy" stroke="#2b1d12" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M72 116 Q80 106 88 116"/><path d="M112 116 Q120 106 128 116"/></g>
+ <g class="e-cough" stroke="#2b1d12" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M74 107 L86 113 L74 119"/><path d="M126 107 L114 113 L126 119"/></g>
+ <g class="e-observe" fill="#2b1d12"><circle cx="80" cy="114" r="3"/><circle cx="120" cy="112" r="8"/><circle cx="123" cy="109" r="2.5" fill="#fff"/></g>
+ <g stroke="#5a3a1e" stroke-width="3" fill="rgba(255,255,255,.25)"><circle cx="80" cy="113" r="14"/><circle cx="120" cy="113" r="14"/><path d="M94 112 Q100 108 106 112" fill="none"/></g>
+ <ellipse cx="100" cy="129" rx="8" ry="7" fill="#e9a984"/>
+ <path d="M100 138 C90 130 70 131 59 143 C72 148 88 148 100 142 C112 148 128 148 141 143 C130 131 110 130 100 138 Z" fill="#f4f1ea" stroke="#d6cfc0" stroke-width="1.5"/>
+ <path class="mo-normal" d="M93 152 Q100 157 107 152" stroke="#6b2a22" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path class="mo-happy" d="M87 149 Q100 168 113 149 Z" fill="#b3343a"/>
+ <ellipse class="mo-cough" cx="100" cy="153" rx="6" ry="7.5" fill="#5a1f22"/>
+ <path class="mo-observe" d="M94 152 Q100 150 106 153" stroke="#6b2a22" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M80 155 Q100 178 120 155 Q100 164 80 155 Z" fill="#f4f1ea"/>
+ <g class="m-hat"><path d="M46 86 Q100 72 154 86 L122 32 Q108 2 90 6 Q100 18 82 32 Z" fill="#4a2e7a"/>
+  <path d="M52 80 Q100 66 148 80 L146 88 Q100 76 54 88 Z" fill="#d9a441"/>
+  <ellipse cx="100" cy="88" rx="62" ry="11" fill="#3b2363"/>
+  <path d="M100 38 l4 9 10 1 -8 6 3 10 -9 -5 -9 5 3 -10 -8 -6 10 -1 z" fill="#f8d71b"/></g>
+ <g class="m-mag"><circle cx="120" cy="113" r="21" stroke="#c9962e" stroke-width="5" fill="#bfe3ff" fill-opacity=".35"/><path d="M135 128 L162 160" stroke="#6b3f1f" stroke-width="9" stroke-linecap="round"/></g>
+ <g class="m-puff" fill="#d9dccf"><circle cx="128" cy="150" r="8"/><circle cx="142" cy="142" r="10"/><circle cx="158" cy="130" r="12"/></g>
+ <g class="m-spark" fill="#f8c81b"><path d="M30 60 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/><path d="M168 56 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/><path d="M172 150 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
+</g></svg>`;}
+function mount(id){const el=document.getElementById(id);el.innerHTML=masterSVG();return el.querySelector('svg');}
+function face(svg,s){svg.classList.remove('st-normal','st-happy','st-cough','st-observe');void svg.getBBox;svg.classList.add('st-'+s);}
+
+function cauldronSVG(){return `<svg class="cauldron" viewBox="0 0 240 220" aria-label="가마솥">
+ <g class="fire"><path d="M90 205 Q100 170 112 205 Z" fill="#f07d1f"/><path d="M110 207 Q124 160 138 207 Z" fill="#f8d71b"/><path d="M134 205 Q144 176 152 205 Z" fill="#e0242e"/></g>
+ <path d="M60 196 L48 214 M180 196 L192 214" stroke="#2b2118" stroke-width="8" stroke-linecap="round"/>
+ <path d="M30 92 Q26 196 120 200 Q214 196 210 92 Z" fill="#3a3340"/>
+ <path d="M44 110 Q46 170 92 186" stroke="#5a5262" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <ellipse class="rim" cx="120" cy="92" rx="96" ry="24" fill="#2b2530"/>
+ <ellipse id="liquid" class="liquid" cx="120" cy="96" rx="82" ry="17" fill="#1b161e" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>
+ <ellipse cx="96" cy="92" rx="22" ry="4" fill="#fff" opacity=".18"/>
+ <circle class="bub" cx="96" cy="96" r="5" fill="#fff" fill-opacity=".45"/>
+ <circle class="bub" cx="140" cy="98" r="4" fill="#fff" fill-opacity=".45"/>
+ <circle class="bub" cx="120" cy="94" r="6" fill="#fff" fill-opacity=".45"/>
+ <path d="M24 92 Q24 72 120 70 Q216 72 216 92" stroke="#4a4252" stroke-width="10" fill="none" stroke-linecap="round"/>
+</svg>`;}
+function bottleSVG(c){return `<svg viewBox="0 0 64 84" aria-hidden="true"><rect x="24" y="2" width="16" height="10" rx="3" fill="#8a5a2b"/>
+ <path d="M26 12 h12 v12 Q58 32 56 56 Q54 80 32 80 Q10 80 8 56 Q6 32 26 24 Z" fill="#ffffffcc" stroke="#2b2118" stroke-width="3"/>
+ <path d="M11 50 Q32 44 53 50 Q54 78 32 78 Q10 78 11 50 Z" fill="${c}"/><ellipse cx="22" cy="40" rx="4" ry="8" fill="#fff" opacity=".7"/></svg>`;}
+function shopsSVG(rival,id){return `<svg class="shops" viewBox="0 0 640 220" ${id?`id="${id}"`:''}>
+ <rect width="640" height="220" fill="#cfe7f5"/><circle cx="560" cy="44" r="26" fill="#fff3b0"/>
+ <rect y="182" width="640" height="38" fill="#c9b48e"/>
+ <g><rect x="40" y="76" width="250" height="110" fill="#f6e7c8" stroke="#2b2118" stroke-width="3"/>
+  <path d="M26 80 L165 22 L304 80 Z" fill="#4a2e7a" stroke="#2b2118" stroke-width="3"/>
+  <rect x="70" y="88" width="190" height="34" rx="6" fill="#fffdf8" stroke="#8a4a0e" stroke-width="3"/>
+  <text x="165" y="112" text-anchor="middle" font-family="Jua" font-size="22" fill="#8a4a0e">고향물감 공방</text>
+  <rect x="140" y="130" width="50" height="56" fill="#8a4a0e"/>
+  <rect x="62" y="132" width="56" height="40" fill="url(#gl)" stroke="#2b2118" stroke-width="3"/><rect x="212" y="132" width="56" height="40" fill="url(#gl)" stroke="#2b2118" stroke-width="3"/></g>
+ <g><rect class="rv-wall" x="350" y="86" width="240" height="100" fill="#d8d6d0" stroke="#2b2118" stroke-width="3"/>
+  <path class="rv-roof" d="M336 90 L470 40 L604 90 Z" fill="#7a7878" stroke="#2b2118" stroke-width="3"/>
+  <g class="rival-sign"><rect x="378" y="96" width="184" height="34" rx="6" fill="#fff" stroke="#555" stroke-width="3"/>
+  <text class="rival-txt" x="470" y="120" text-anchor="middle" font-family="Jua" font-size="22" fill="#555">${rival}</text></g>
+  <rect x="446" y="136" width="48" height="50" fill="#666"/>
+  <rect x="372" y="140" width="52" height="34" fill="#9a9894" stroke="#2b2118" stroke-width="3"/><rect x="516" y="140" width="52" height="34" fill="#9a9894" stroke="#2b2118" stroke-width="3"/></g>
+ <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#e0242e"/><stop offset=".25" stop-color="#f8d71b"/><stop offset=".5" stop-color="#1e9a4d"/><stop offset=".75" stop-color="#1a6fc0"/><stop offset="1" stop-color="#6b3c9c"/></linearGradient></defs>
+</svg>`;}
+
+/* =========================================================
+   공통 UI
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const SCREENS=['title','story','map','lab','wheel','window','ending'];
+let gen=0; /* 화면이 바뀔 때마다 증가: 진행 중이던 비동기 연출을 취소하는 데 쓴다 */
+function show(name){gen++;SCREENS.forEach(n=>$('#scr-'+n).classList.toggle('hidden',n!==name));window.scrollTo({top:0,behavior:'smooth'});}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function confetti(){const cs=['#e0242e','#f8d71b','#1e9a4d','#1a6fc0','#6b3c9c','#f07d1f'];for(let i=0;i<40;i++){const c=document.createElement('i');c.className='confetti';
+  c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];c.style.animationDelay=Math.random()*.6+'s';c.style.animationDuration=1.6+Math.random()*1.4+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3600);}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function say(el,html,mood){el.className='bubble'+(mood?' '+mood:'');el.innerHTML=html;}
+function modal(html){$('#modalBox').innerHTML=html;$('#modal').classList.remove('hidden');}
+function closeModal(){$('#modal').classList.add('hidden');}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!$('#modal').dataset.lock)closeModal();});
+function updDex(){$('#dexCount').textContent=st.dex.length;}
+function updSound(){$('#toggleSound').textContent=st.sound?'소리 켬':'소리 끔';}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* =========================================================
+   타이틀 & 이야기
+   ========================================================= */
+const titleM=mount('titleMaster');
+$('#nameInput').value=st.name||'';
+if(Object.keys(st.done).length||st.dex.length){$('#btnContinue').classList.remove('hidden');$('#btnStart').textContent='처음부터 이야기 보기';}
+$('#btnStart').onclick=()=>{st.name=$('#nameInput').value.trim();save();ac();startStory();};
+$('#btnContinue').onclick=()=>{st.name=$('#nameInput').value.trim();save();ac();openMap();};
+setInterval(()=>{if(!$('#scr-title').classList.contains('hidden')){face(titleM,'happy');setTimeout(()=>face(titleM,'normal'),1600);}},5000);
+
+const STORY=[
+ {t:'어서 오너라. 나는 <b>고향물감 공방</b>의 연금술사란다. 이 동네 사람들이 쓰는 물감은 모두 내가 만들지.',f:'normal',rival:''},
+ {t:'그런데... 바로 옆에 <b>타향물감</b>이라는 공방이 새로 생겼지 뭐냐!',f:'observe',rival:'타향물감'},
+ {t:'한 동네에 물감 공방이 두 개인 건 곤란한데...',f:'normal',rival:'타향물감'},
+ {t:'<span class="big">좋아, 색으로 승부를 결정하자!</span>{N}, 나를 도와 비밀 레시피대로 최고의 색을 만들어 다오.',f:'happy',rival:'타향물감'},
+ {t:'모든 색은 세 가지 성질로 볼 수 있지. 색의 이름인 <b>색상</b>, 밝고 어두운 정도인 <b>명도</b>, 맑고 선명한 정도인 <b>채도</b>. 이것을 <b>색의 3속성</b>이라 한단다.',f:'normal',rival:'타향물감'},
+ {t:'네가 만든 색은 내가 돋보기로 이 세 가지를 꼼꼼히 관찰하마. 흠...',f:'observe',rival:'타향물감'},
+ {t:'잘 만들면 칭찬해 주지. 하지만 엉터리로 만들면... <span class="cough-word">콜록콜록!</span> 각오하거라!',f:'cough',rival:'타향물감',snd:'cough'},
+ {t:'자, 수련 지도를 펼쳐 보자. 먼저 <b>스승님의 시범</b>부터 보거라.',f:'happy',rival:'타향물감'}
+];
+let storyI=0;const storyM=mount('storyMaster');
+function startStory(){storyI=0;show('story');renderStory();}
+function renderStory(){const s=STORY[storyI];$('#storyScene').innerHTML=shopsSVG(s.rival||' ');
+  if(!s.rival)$('#storyScene').querySelector('.rival-sign').style.display='none';
+  face(storyM,s.f);say($('#storyBubble'),s.t.replace('{N}',st.name?esc(st.name)+' 제자야':'제자야'),s.f==='cough'?'cough':s.f==='happy'?'happy':'');
+  if(s.snd==='cough')sCough();else sClick();
+  $('#storyNext').textContent=storyI===STORY.length-1?'수련 시작 ▶':'다음 ▶';}
+$('#storyNext').onclick=()=>{if(storyI<STORY.length-1){storyI++;renderStory();}else openMap();};
+$('#storySkip').onclick=openMap;
+
+/* =========================================================
+   지도
+   ========================================================= */
+const ALLDONE=['s0','s1','s2','s3','s4','s5','win'];
+function openMap(){show('map');renderMap();}
+function renderMap(){
+  const n=ALLDONE.filter(k=>st.done[k]).length;
+  $('#progBar').style.width=(n/ALLDONE.length*100)+'%';$('#progText').textContent=`${n} / ${ALLDONE.length}`;
+  $('#mapTitle').textContent=st.name?`${st.name}의 수련 지도`:'연금술 수련 지도';
+  let h='';
+  STEPS.forEach((s,i)=>{h+=`<button class="stage" data-step="${i}"><div class="no">${s.no}</div><h3>${s.title}</h3><p>${s.sub}<br><small>${s.ruleTxt}</small></p>
+    <div class="chips">${s.orders.map(o=>`<span style="background:${o.hex}"></span>`).join('')}</div>${st.done[s.id]?'<span class="done">완료</span>':''}</button>`;});
+  h+=`<button class="stage" data-go="wheel"><div class="no">스텝 5</div><h3>20색상환 보색 찾기</h3><p>마주 보는 색을 찾고, 보색끼리 나란히 두거나 섞어 봐요.</p>
+    <div class="chips"><span style="background:#e0242e"></span><span style="background:#0e8c8c"></span><span style="background:#f8d71b"></span><span style="background:#2e3c99"></span></div>${st.done.s5?'<span class="done">완료</span>':''}</button>`;
+  h+=`<button class="stage special" data-go="window"><div class="no">스페셜</div><h3>스테인드글라스 창</h3><p>내가 만든 색으로 공방 창을 칠하고, 난색과 한색의 느낌을 비교해요.</p>
+    <div class="chips"><span style="background:#f07d1f"></span><span style="background:#f8d71b"></span><span style="background:#1a6fc0"></span><span style="background:#2e3c99"></span></div>${st.done.win?'<span class="done">완료</span>':''}</button>`;
+  h+=`<button class="stage" data-go="free"><div class="no">자유</div><h3>자유 실험실</h3><p>마음대로 섞고 이름을 지어 도감에 담아요. 가장 탁한 색을 찾아볼까요?</p>
+    <div class="chips"><span style="background:#884a14"></span><span style="background:#898222"></span><span style="background:#767575"></span></div></button>`;
+  if(ALLDONE.every(k=>st.done[k]))h+=`<button class="stage ending" data-go="ending"><div class="no">엔딩</div><h3>타향물감의 운명은?</h3><p>모든 수련을 마쳤어요! 승부의 결과를 확인해요.</p></button>`;
+  $('#stages').innerHTML=h;
+  $('#stages').querySelectorAll('.stage').forEach(b=>b.onclick=()=>{sClick();
+    if(b.dataset.step!==undefined)openStep(+b.dataset.step);
+    else if(b.dataset.go==='wheel')openWheel();else if(b.dataset.go==='window')openWindow();
+    else if(b.dataset.go==='free')openFree();else if(b.dataset.go==='ending')openEnding();});
+}
+$('#goMap').onclick=()=>{sClick();openMap();};
+$('#goTitle').onclick=()=>{sClick();show('title');};
+$('#toggleSound').onclick=()=>{st.sound=!st.sound;save();updSound();if(st.sound)sClick();};
+
+/* =========================================================
+   실험실 (가마솥)
+   ========================================================= */
+$('#cauldronBox').innerHTML=cauldronSVG();
+const caul=$('#cauldronBox svg'),liquid=caul.querySelector('#liquid');
+const labM=mount('labMaster'),labB=$('#labBubble');
+$('#paints').innerHTML=PAINTS.map(p=>`<button class="bottle" data-k="${p.k}" aria-label="${p.name} 한 방울">${bottleSVG(p.hex)}<span>${p.name}</span><b></b></button>`).join('');
+let lab={mode:'order',step:0,order:0,counts:{},hist:[],fails:0,busy:false};
+const total=c=>Object.values(c).reduce((a,b)=>a+b,0);
+
+$('#paints').querySelectorAll('.bottle').forEach(b=>b.onclick=()=>addDrop(b.dataset.k,b));
+async function addDrop(k,btn,force){
+  if(lab.busy&&!force)return;
+  if(total(lab.counts)>=MAXDROP){face(labM,'observe');say(labB,'어이쿠, 가마솥이 넘치겠다! 한 방울 빼거나 비우고 다시 해 보렴.');return;}
+  sPlop();flyDrop(btn||$(`.bottle[data-k="${k}"]`),PAINTS.find(p=>p.k===k).hex);
+  lab.counts[k]=(lab.counts[k]||0)+1;lab.hist.push(k);await sleep(380);renderMix();
+}
+function flyDrop(btn,color){const a=btn.getBoundingClientRect(),b=liquid.getBoundingClientRect();const d=document.createElement('div');d.className='drop';d.style.background=color;
+  d.style.left=(a.left+a.width/2-9)+'px';d.style.top=(a.top+20)+'px';document.body.appendChild(d);
+  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+20);
+  d.animate([{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,${dy*.5-60}px)`},{transform:`translate(${dx}px,${dy}px) scale(.6)`}],{duration:420,easing:'ease-in'}).onfinish=()=>d.remove();}
+$('#btnUndo').onclick=()=>{if(lab.busy)return;const k=lab.hist.pop();if(!k)return;sClick();lab.counts[k]--;if(!lab.counts[k])delete lab.counts[k];renderMix();};
+$('#btnClear').onclick=()=>{if(lab.busy)return;sClick();lab.counts={};lab.hist=[];renderMix();};
+
+function curOrder(){return lab.mode==='order'?STEPS[lab.step].orders[lab.order]:null;}
+function renderMix(){
+  const c=lab.counts,rgb=mix(c);
+  liquid.setAttribute('fill',rgb?hex(rgb):'#1b161e');caul.classList.toggle('full',!!rgb);
+  $('#chips').innerHTML=['R','Y','B','W','K'].filter(k=>c[k]).map(k=>`<span class="chip"><i style="background:${PAINTS.find(p=>p.k===k).hex}"></i>${PN[k]} ×${c[k]}</span>`).join('')||'<span style="color:var(--sub);font-size:14px">아직 비어 있어요</span>';
+  $('#ratio').textContent=ratioTxt(c);
+  $('#mineSw').style.background=rgb?hex(rgb):'repeating-linear-gradient(45deg,#fff 0 6px,#eee 6px 12px)';
+  if(rgb){const d=describeMix(c);$('#mineTxt').innerHTML=(d.achro?'내 색 · <b>무채색</b>':`내 색 · <b>${d.hueName}</b> 계열 (${d.group})`)+`<br>명도 ${val10(d.L)} · 채도 ${chr(d.C)}`;}
+  else $('#mineTxt').innerHTML='물감 병을 눌러<br>한 방울씩 넣어 보세요.';
+  $('#paints').querySelectorAll('.bottle').forEach(b=>{b.querySelector('b').textContent=c[b.dataset.k]||'';});
+  renderMeters();
+}
+function renderMeters(){
+  const o=curOrder();const t=o?describeMix(o.recipe):null;const m=describeMix(lab.counts);
+  const hueGrad='linear-gradient(90deg,'+WHEEL.map(w=>w[1]).join(',')+')';
+  const vivid=t&&!t.achro?WHEEL[t.idx][1]:m&&!m.achro?WHEEL[m.idx][1]:'#e0242e';
+  const hp=d=>d&&!d.achro?((d.idx+.5)/20*100):null;
+  const lp=d=>d?Math.max(1,Math.min(99,100-d.L)):null;
+  const cp=d=>d?Math.max(1,Math.min(99,100-Math.min(d.C/90,1)*100)):null;
+  const mk=(p,cls)=>p===null?'':`<i class="mk ${cls}" style="left:${p}%"></i>`;
+  const row=(nm,en,grad,pt,pm,ends,vt)=>`<div class="meter"><div class="nm">${nm}<small>${en}</small></div>
+    <div><div class="bar" style="background:${grad}">${mk(pt,'t')}${mk(pm,'m')}</div><div class="ends"><span>${ends[0]}</span><span>${ends[1]}</span></div></div><div class="val">${vt}</div></div>`;
+  const vt=(f)=>`${t?'목표 '+f(t)+'<br>':''}${m?'<span style="color:var(--bad)">내 색 '+f(m)+'</span>':''}`;
+  $('#meters').innerHTML=`<h4>스승님의 돋보기 · 색의 3속성</h4>
+   <div class="legend">${t?'<span><b>▼</b> 목표 색</span>':''}<span class="r">▲ 내 색</span></div>
+   ${row('색상','Hue',hueGrad,hp(t),hp(m),['빨강','보라'],vt(d=>d.hueName))}
+   ${row('명도','Value','linear-gradient(90deg,#fff,#111)',lp(t),lp(m),['높다(밝다)','낮다(어둡다)'],vt(d=>val10(d.L)))}
+   ${row('채도','Chroma',`linear-gradient(90deg,${vivid},#8a8a8a)`,cp(t),cp(m),['높다(선명)','낮다(탁함)'],vt(d=>chr(d.C)))}`;
+}
+function renderOrder(){
+  const s=STEPS[lab.step],o=curOrder();
+  $('#orderCard').innerHTML=`<span class="count">주문 ${lab.order+1} / ${s.orders.length}</span><div class="step-t">${s.no} · ${s.title}</div>
+   <h3>${o.name}</h3><div class="sample"><div class="sw" style="background:${o.hex}"></div><div><div class="lbl">견본 색</div><div style="font-size:15px">${o.desc}</div></div></div>
+   <span class="rule">규칙: ${s.ruleTxt}</span>`;
+  $('#paints').querySelectorAll('.bottle').forEach(b=>{const ban=s.rule.ban.includes(b.dataset.k);b.disabled=ban;b.querySelector('.ban')?.remove();
+    if(ban)b.insertAdjacentHTML('beforeend','<em class="ban">금지</em>');});
+}
+function openStep(i){lab={mode:'order',step:i,order:0,counts:{},hist:[],fails:0,busy:false};show('lab');
+  $('#saveRow').classList.add('hidden');$('#btnServe').classList.remove('hidden');$('#btnServe').disabled=false;caul.classList.remove('glow');renderOrder();renderMix();face(labM,'normal');
+  say(labB,STEPS[i].intro);if(STEPS[i].demo)runDemo();}
+async function runDemo(){const my=gen;lab.busy=true;$('#btnServe').disabled=true;await sleep(1200);
+  for(const k of ['R','Y','B']){if(my!==gen)return;await addDrop(k,null,true);await sleep(500);}
+  if(my!==gen)return;face(labM,'observe');say(labB,'흠... 어디 보자...');sHmm();await sleep(1500);
+  if(my!==gen)return;face(labM,'happy');sYay();say(labB,'<span class="big">보아라!</span>세 원색을 똑같이 섞으니 색기가 사라지고 <b>검정</b>이 되었지. 돋보기 막대에서 <b>채도</b>가 어디까지 내려갔는지도 살펴보거라.<br><small>(실제 물감은 짙은 갈색빛이 돌기도 하지만, 이 게임에서는 활동지처럼 검정으로 보여 준단다.)</small>','happy');
+  await sleep(3200);if(my!==gen)return;
+  showQuiz(STEPS[0].quiz,()=>{if(my!==gen)return;lab.counts={};lab.hist=[];renderMix();lab.busy=false;$('#btnServe').disabled=false;face(labM,'normal');
+    say(labB,'이제 네 차례다. 시범처럼 세 원색을 똑같이 섞어 검정을 만들어 보렴.');},true);
+}
+
+/* 판정 */
+const TOL={L:7,C:9,h:14};
+function judge(o,c){const a=describeMix(o.recipe),b=describeMix(c);
+  const dL=b.L-a.L,dC=b.C-a.C,dh=((b.h-a.h+540)%360)-180;const hueRel=a.C>=12;const htol=TOL.h*(a.C<30?1.6:1);
+  const H=hueRel&&(b.C<8||Math.abs(dh)>htol),L=Math.abs(dL)>TOL.L,C=Math.abs(dC)>TOL.C;
+  const score=(dL/TOL.L)**2+(dC/TOL.C)**2+(hueRel?(Math.min(Math.abs(dh),90)/htol)**2:0);
+  return {a,b,dL,dC,dh,H,L,C,ok:!H&&!L&&!C,score};}
+function ruleErr(s,c){
+  const ban=s.rule.ban.filter(k=>c[k]);if(ban.length)return `이번 스텝은 ${ban.map(k=>PN[k]).join('·')} 금지야!`;
+  const need=s.rule.need.filter(k=>!c[k]);if(need.length){
+    if(s.id==='s4')return `${need.map(k=>PN[k]).join('·')}이 빠졌구나. 검정 대신 세 원색을 모두 섞어 탁하게 만들어야 해!`;
+    return `${need.map(k=>PN[k]).join('·')}을 꼭 넣어야 하는 스텝이야!`;}
+  return '';}
+function suggest(o,c,s){const base=judge(o,c).score;let best=null;
+  for(const p of PAINTS){const k=p.k;if(s.rule.ban.includes(k))continue;
+    if(total(c)<MAXDROP){const n={...c,[k]:(c[k]||0)+1};const sc=judge(o,n).score;if(!best||sc<best.sc)best={sc,txt:`${PN[k]}을 한 방울 더 넣어 보면 어떨까?`};}
+    if(c[k]){const n={...c,[k]:c[k]-1};if(!n[k])delete n[k];if(total(n)){const sc=judge(o,n).score;if(!best||sc<best.sc)best={sc,txt:`${PN[k]}을 한 방울 빼 보렴.`};}}}
+  return best&&best.sc<base?best.txt:'';}
+function scold(j){
+  const f=[];if(j.C)f.push('C');if(j.L)f.push('L');if(j.H)f.push('H');
+  const mid={C:'채도도 엉망이고',L:'명도도 이상하고',H:'색상도 맞지 않아'},end={C:'채도도 엉망이야',L:'명도도 이상해',H:'색상도 맞지 않아'},one={C:'채도가 엉망이야',L:'명도가 이상해',H:'색상이 맞지 않아'};
+  if(f.length===1)return one[f[0]]+'!';return f.map((k,i)=>i<f.length-1?mid[k]:end[k]).join(', ')+'!';}
+function details(j){const li=[];
+  if(j.C)li.push(j.dC<0?'<b>채도</b>: 너무 탁해. 더 맑고 선명해야 해.':'<b>채도</b>: 너무 쨍해. 조금 더 차분하고 탁해야 해.');
+  if(j.L)li.push(j.dL<0?'<b>명도</b>: 너무 어두워. 더 밝아야 해.':'<b>명도</b>: 너무 밝아. 더 어두워야 해.');
+  if(j.H)li.push(j.b.achro?`<b>색상</b>: 색기가 거의 없구나. 내가 원한 건 <b>${j.a.hueName}</b> 쪽이야.`:`<b>색상</b>: 이건 <b>${j.b.hueName}</b> 쪽이구나. 내가 원한 건 <b>${j.a.hueName}</b> 쪽이야.`);
+  return '<ul>'+li.map(x=>`<li>${x}</li>`).join('')+'</ul>';}
+const PRAISE=['음~! 바로 이 색이야!','오호, 색이 아주 잘 익었구나!','훌륭해! 타향물감은 꿈도 못 꿀 색이야!','허허, 내 젊을 적 솜씨 같구나!'];
+
+$('#btnServe').onclick=async()=>{
+  if(lab.busy)return;
+  if(lab.mode==='free'){freeObserve();return;}
+  const my=gen,L0=lab,s=STEPS[lab.step],o=curOrder(),c={...lab.counts};
+  if(!total(c)){face(labM,'observe');say(labB,'가마솥이 텅 비었잖니! 물감 병을 눌러 물감을 넣어 보렴.');return;}
+  lab.busy=true;$('#btnServe').disabled=true;caul.classList.add('glow');
+  if(window.innerWidth<=820)labB.scrollIntoView({behavior:'smooth',block:'center'});
+  face(labM,'observe');say(labB,'흠... 어디 보자... 색상은... 명도는... 채도는...');sHmm();await sleep(1700);caul.classList.remove('glow');
+  if(my!==gen){L0.busy=false;$('#btnServe').disabled=false;return;}
+  const re=ruleErr(s,c);const j=judge(o,c);
+  if(!re&&j.ok){
+    face(labM,'happy');sYay();confetti();
+    addDex({name:o.name,hex:hex(mix(c)),recipe:{...c},step:s.no});
+    say(labB,`<span class="big">${PRAISE[Math.floor(Math.random()*PRAISE.length)]}</span><b>${o.name}</b> 완성! ${recipeTxt(c)}<br><small>도감에 담았단다. 명도 ${val10(j.b.L)} · 채도 ${chr(j.b.C)}</small>`,'happy');
+    await sleep(2300);if(my!==gen)return;lab.fails=0;
+    if(lab.order<s.orders.length-1){lab.order++;lab.counts={};lab.hist=[];renderOrder();renderMix();face(labM,'normal');say(labB,`좋아, 다음 주문이다. 이번엔 <b>${curOrder().name}</b>!`);}
+    else{(s.demo?(q,f)=>f():showQuiz)(s.quiz,()=>{st.done[s.id]=true;save();if(my!==gen)return;face(labM,'happy');say(labB,`<span class="big">${s.no} 통과!</span>수련 지도로 돌아가 다음 수련을 하자꾸나.`,'happy');
+      $('#btnServe').classList.add('hidden');setTimeout(()=>{if(my===gen)openMap();},2600);});return;}
+  }else{
+    lab.fails++;face(labM,'cough');sCough();
+    let html;
+    if(re)html=`<span class="big"><span class="cough-word">콜록콜록!</span></span>${re}`;
+    else html=`<span class="big"><span class="cough-word">콜록콜록!</span> ${scold(j)}</span>${details(j)}`;
+    if(lab.fails>=4)html+=`<span class="hint">비법을 알려 주마: <b>${recipeTxt(o.recipe)}</b>${ratioTxt(o.recipe)?' ('+ratioTxt(o.recipe)+')':''}</span>`;
+    else if(lab.fails>=2){const sg=re?'':suggest(o,c,s);html+=`<span class="hint">스승님의 귀띔: ${o.hint}${sg?'<br>지금 가마솥이라면... '+sg:''}</span>`;}
+    say(labB,html,'cough');await sleep(1800);if(my!==gen)return;face(labM,'normal');
+  }
+  lab.busy=false;$('#btnServe').disabled=false;
+};
+
+/* 자유 실험실 */
+function openFree(){lab={mode:'free',counts:{},hist:[],fails:0,busy:false};show('lab');
+  $('#orderCard').innerHTML=`<div class="step-t">자유</div><h3>자유 실험실</h3><p class="desc">어떤 물감이든 마음껏 섞어 보세요. 마음에 드는 색은 이름을 지어 도감에 담을 수 있어요.<br><br>
+   <b>도전!</b> 세 원색과 흰색으로 도감에서 <b>가장 탁한 색</b>을 만들어 보세요. 활동지 ④번에 써요.</p>`;
+  $('#paints').querySelectorAll('.bottle').forEach(b=>{b.disabled=false;b.querySelector('.ban')?.remove();});
+  $('#saveRow').classList.remove('hidden');$('#btnServe').classList.remove('hidden');$('#btnServe').disabled=false;$('#saveName').value='';
+  renderMix();face(labM,'normal');say(labB,'자유 실험실이다. 마음껏 섞어 보렴. 다 만들면 나에게 보여 주거나, 이름을 지어 도감에 담아 두거라.');}
+async function freeObserve(){const rgb=mix(lab.counts);if(!rgb){say(labB,'가마솥이 텅 비었잖니!');return;}
+  const my=gen,L0=lab,c={...lab.counts};L0.busy=true;face(labM,'observe');say(labB,'흠... 어디 보자...');sHmm();await sleep(1500);
+  if(my!==gen){L0.busy=false;return;}const d=describeMix(c);
+  const lv=d.L>=70?'밝은':d.L<=35?'어두운':'중간 밝기의',cv=d.C>=55?'아주 선명한':d.C>=25?'적당히 선명한':d.C>=8?'탁한':'색기가 없는';
+  face(labM,'happy');sYay();
+  say(labB,`<span class="big">오호, 재미있는 색이구나!</span>${d.achro?`<b>무채색</b>이구나. 색상과 채도는 없고 명도만 있지. 명도는 ${val10(d.L)}.`:`<b>${d.hueName}</b> 계열의 ${lv}, ${cv} 색이다. ${d.group}이지.<br>명도 ${val10(d.L)} · 채도 ${chr(d.C)}`}<br><small>마음에 들면 이름을 지어 도감에 담아 두렴.</small>`,'happy');
+  await sleep(1500);L0.busy=false;if(my===gen)face(labM,'normal');}
+$('#btnSave').onclick=()=>{const rgb=mix(lab.counts);if(!rgb){toast('먼저 색을 만들어 주세요');return;}
+  let nm=$('#saveName').value.trim()||('나만의 색 '+(st.dex.filter(d=>d.step==='자유').length+1));
+  if(st.dex.some(d=>d.name===nm&&d.step!=='자유')){let n=2;while(st.dex.some(d=>d.name===`${nm} (${n})`))n++;nm=`${nm} (${n})`;}
+  addDex({name:nm,hex:hex(rgb),recipe:{...lab.counts},step:'자유'});sYay();toast(`'${nm}' 도감에 담았어요`);$('#saveName').value='';};
+
+/* 도감 */
+function addDex(e){const d=describeMix(e.recipe);Object.assign(e,{L:d.L,C:d.C,group:d.group,hueName:d.hueName});
+  const i=st.dex.findIndex(x=>x.name===e.name);if(i>=0)st.dex[i]=e;else st.dex.push(e);save();updDex();}
+let dexSort='made';
+function openDex(){const list=[...st.dex];if(dexSort==='muddy')list.sort((a,b)=>a.C-b.C);else if(dexSort==='bright')list.sort((a,b)=>b.L-a.L);
+  const muddiest=st.dex.length?st.dex.reduce((a,b)=>b.C<a.C?b:a):null;
+  modal(`<h2>나의 색 도감</h2><p style="margin:0;color:var(--sub);font-size:14px">${st.name?esc(st.name)+' · ':''}만든 색 ${st.dex.length}개 · 채도가 낮을수록 탁한 색이에요.</p>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><div class="seg"><button data-s="made" class="${dexSort==='made'?'on':''}">만든 순</button><button data-s="muddy" class="${dexSort==='muddy'?'on':''}">탁한 순</button><button data-s="bright" class="${dexSort==='bright'?'on':''}">밝은 순</button></div>
+   <button class="btn ghost" style="font-size:14px;padding:6px 12px;margin-left:auto" id="dexClose">닫기</button></div>
+   <div class="dex-list">${list.map(e=>`<div class="dex-item">${muddiest===e?'<span class="muddy">가장 탁한 색</span>':''}<div class="sw" style="background:${e.hex}"></div><div><h4>${esc(e.name)}</h4>
+    <p>${recipeTxt(e.recipe)}</p><p><span class="tagg">${e.step}</span><span class="tagg">${e.group}</span>명도 ${val10(e.L)} · 채도 ${chr(e.C)}</p></div></div>`).join('')||'<p>아직 만든 색이 없어요. 수련을 시작해 보세요!</p>'}</div>
+   <p style="text-align:right;margin:14px 0 0"><button class="tbtn" id="dexReset">기록 모두 지우기</button></p>`);
+  $('#modalBox').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{dexSort=b.dataset.s;openDex();});
+  $('#dexClose').onclick=closeModal;
+  $('#dexReset').onclick=()=>{if(confirm('도감, 진행 기록, 창 색칠을 모두 지울까요?')){const snd=st.sound;st={name:st.name,done:{},dex:[],win:Array(27).fill(null),note:'',sound:snd};save();updDex();closeModal();openMap();}};}
+$('#openDex').onclick=()=>{sClick();openDex();};
+
+/* 스승님의 질문 */
+function showQuiz(qs,done){let i=0;$('#modal').dataset.lock='1';
+  const draw=()=>{const q=qs[i];modal(`<h2>스승님의 질문 ${qs.length>1?`(${i+1}/${qs.length})`:''}</h2><div class="quiz-q"><div id="quizMaster"></div><div><div class="bubble" id="quizBubble">${q.q}</div></div></div>
+    <div class="quiz-opts">${q.opts.map((o,k)=>`<button data-k="${k}">${o}</button>`).join('')}</div>`);
+    const m=mount('quizMaster');let busy=false;
+    $('#modalBox').querySelectorAll('.quiz-opts button').forEach(b=>b.onclick=async()=>{if(busy)return;const k=+b.dataset.k;
+      if(k===q.a){busy=true;b.classList.add('right');face(m,'happy');sYay();say($('#quizBubble'),`<span class="big">옳거니!</span>${q.why}`,'happy');
+        await sleep(2600);i++;if(i<qs.length)draw();else{closeModal();$('#modal').dataset.lock='';done&&done();}}
+      else{b.classList.add('wrong');face(m,'cough');sCough();say($('#quizBubble'),`<span class="big"><span class="cough-word">콜록콜록!</span> 다시 생각해 보거라.</span>${q.q}`,'cough');setTimeout(()=>face(m,'normal'),1600);}});};
+  draw();}
+
+/* =========================================================
+   스텝 5: 20색상환 보색 찾기
+   ========================================================= */
+const wheelM=mount('wheelMaster'),wheelB=$('#wheelBubble');
+function wheelSVG(){const cx=200,cy=200,R1=150,R0=96,R2=172;let s=`<svg class="wheel" viewBox="0 0 400 400" aria-label="20색상환">`;
+  const pt=(r,a)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
+  WHEEL.forEach((w,i)=>{const a0=i*18-9,a1=i*18+9;const [x0,y0]=pt(R0,a0),[x1,y1]=pt(R1,a0),[x2,y2]=pt(R1,a1),[x3,y3]=pt(R0,a1);
+    s+=`<path class="seg20" data-i="${i}" tabindex="0" role="button" aria-label="${w[0]}" d="M${x0} ${y0} L${x1} ${y1} A${R1} ${R1} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${R0} ${R0} 0 0 0 ${x0} ${y0} Z" fill="${w[1]}" stroke="#fffdf8" stroke-width="2"><title>${w[0]}</title></path>`;
+    const [tx,ty]=pt(R2+4,i*18);s+=`<text x="${tx}" y="${ty+5}" text-anchor="middle">${w[0]}</text>`;});
+  const arc=(r,a0,a1,cls)=>{const [x0,y0]=pt(r,a0),[x1,y1]=pt(r,a1);return `<path class="${cls}" d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke-width="7" stroke-linecap="round"/>`;};
+  s+=arc(86,-6,78,'warm')+arc(86,174,258,'cool')+arc(86,84,168,'neu')+arc(86,264,348,'neu');
+  s+=`<text x="200" y="192" text-anchor="middle" style="font-size:17px">보색은</text><text x="200" y="214" text-anchor="middle" style="font-size:17px">마주 보는 색</text>
+   </svg><div class="legend" style="justify-content:center;margin:4px 0 6px;font-size:13px"><span style="color:#e07a1f">━ 난색</span><span style="color:#1f5fb0">━ 한색</span><span style="color:#8a8a8a">━ 중성색</span></div>`;return s;}
+let wq={list:[],i:0,busy:false,ok:0};
+function openWheel(){show('wheel');$('#wheelBox').innerHTML=wheelSVG();$('#pairBox').classList.add('hidden');
+  const others=[...Array(20).keys()].filter(i=>![0,2,4,6].includes(i)).sort(()=>Math.random()-.5).slice(0,2);
+  wq={list:[0,2,6,...others],i:0,busy:false,ok:0};
+  $('#wheelBox').querySelectorAll('.seg20').forEach(p=>{p.onclick=()=>pickWheel(+p.dataset.i);keyAct(p);});
+  face(wheelM,'normal');askWheel();}
+function askWheel(){const t=wq.list[wq.i];$('#wheelBox').querySelectorAll('.seg20').forEach(p=>p.classList.toggle('ask',+p.dataset.i===t));
+  $('#wheelCount').textContent=`문제 ${wq.i+1} / ${wq.list.length}`;
+  say(wheelB,wq.i===0?`예를 들어 보마. 검은 테두리를 두른 <b>빨강</b>의 보색은 어디 있을까? 색상환에서 눌러 보거라.`:`좋아, 다음 문제다. <b>${WHEEL[t][0]}</b>의 보색은?`);}
+async function pickWheel(j){if(wq.busy||wq.i>=wq.list.length)return;const my=gen,t=wq.list[wq.i],ans=(t+10)%20;
+  if(j===ans){wq.busy=true;face(wheelM,'happy');sYay();
+    $('#wheelBox').querySelector(`.seg20[data-i="${ans}"]`).classList.add('ok');
+    const A=lab_(WHEEL[t][1]),B=lab_(WHEEL[ans][1]);const m=hex(lab2rgb((A.L+B.L)/2,(A.a+B.a)/4,(A.b+B.b)/4));
+    $('#pairBox').classList.remove('hidden');
+    $('#pairBox').innerHTML=`<div class="jua" style="font-size:17px">${WHEEL[t][0]} ↔ ${WHEEL[ans][0]}</div>
+      <div class="pair"><div style="background:${WHEEL[t][1]}"></div><div style="background:${WHEEL[ans][1]}"></div></div>
+      <div style="font-size:14px;color:var(--sub);margin-bottom:8px">나란히 두면 서로를 더 선명하게 보이게 해요.</div>
+      <div class="mixres"><i style="background:${m}"></i><span>두 색을 섞으면? 색기가 사라져 <b>무채색에 가까운 탁한 색</b>이 돼요.</span></div>`;
+    say(wheelB,`<span class="big">옳거니!</span><b>${WHEEL[t][0]}</b>의 보색은 마주 보는 <b>${WHEEL[ans][0]}</b>${jo(WHEEL[ans][0],'이지','지').slice(WHEEL[ans][0].length)}.`,'happy');
+    await sleep(2800);if(my!==gen)return;wq.i++;face(wheelM,'normal');
+    if(wq.i<wq.list.length){wq.busy=false;askWheel();}
+    else{$('#wheelCount').textContent='모두 맞혔어요!';$('#wheelBox').querySelectorAll('.seg20').forEach(p=>p.classList.remove('ask'));
+      showQuiz([{q:'보색끼리 섞으면 어떻게 될까?',opts:['더 선명한 색이 된다','무채색에 가까운 탁한 색이 된다','흰색이 된다'],a:1,why:'보색끼리 섞으면 색기가 서로 지워져 탁해진단다. 하지만 나란히 놓으면 서로를 더 선명하게 보이게 하지.'}],
+        ()=>{st.done.s5=true;save();if(my!==gen)return;face(wheelM,'happy');say(wheelB,'<span class="big">스텝 5 통과!</span>이제 스페셜 창을 칠하러 가 보자꾸나.','happy');setTimeout(()=>{if(my===gen)openMap();},2400);});}
+  }else{face(wheelM,'cough');sCough();
+    say(wheelB,`<span class="big"><span class="cough-word">콜록콜록!</span> 그건 ${jo(WHEEL[j][0],'이잖니','잖니')}!</span>보색은 색상환의 <b>정반대쪽</b>, 서로 마주 보는 색이란다. <b>${WHEEL[t][0]}</b>에서 가운데를 지나 쭉 건너가 보렴.`,'cough');
+    setTimeout(()=>face(wheelM,'normal'),1600);}}
+const lab_=h=>toLab(h2rgb(h));
+function keyAct(el){el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});}
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+((c>=0&&c%28)?a:b);};
+
+/* =========================================================
+   스페셜: 스테인드글라스 창
+   ========================================================= */
+const winM=mount('winMaster'),winB=$('#winBubble');
+function windowCells(){const cells=[];
+  cells.push('M30 180 L30 140 Q30 20 150 15 L150 180 Z');
+  cells.push('M150 15 Q270 20 270 140 L270 180 L150 180 Z');
+  const cx=150,cy=104,r0=20,r1=62;const p=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}`;
+  for(let i=0;i<8;i++){const a0=(i*45-90)*Math.PI/180,a1=((i+1)*45-90)*Math.PI/180;
+    cells.push(`M${p(r0,a0)} L${p(r1,a0)} A${r1} ${r1} 0 0 1 ${p(r1,a1)} L${p(r0,a1)} A${r0} ${r0} 0 0 0 ${p(r0,a0)} Z`);}
+  cells.push(`M${cx-r0} ${cy} A${r0} ${r0} 0 1 0 ${cx+r0} ${cy} A${r0} ${r0} 0 1 0 ${cx-r0} ${cy} Z`);
+  for(let col=0;col<2;col++)for(let row=0;row<4;row++){const x0=30+col*120,x1=x0+120,y0=180+row*55,y1=y0+55;
+    if((row+col)%2===0){cells.push(`M${x0} ${y0} L${x1} ${y0} L${x0} ${y1} Z`);cells.push(`M${x1} ${y0} L${x1} ${y1} L${x0} ${y1} Z`);}
+    else{cells.push(`M${x0} ${y0} L${x1} ${y0} L${x1} ${y1} Z`);cells.push(`M${x0} ${y0} L${x1} ${y1} L${x0} ${y1} Z`);}}
+  return cells;}
+const CELLS=windowCells();
+let palMode='mine',penColor=null;
+function openWindow(){show('window');
+  $('#winBox').innerHTML=`<svg class="window-svg" viewBox="20 5 260 405" aria-label="스테인드글라스 창">
+   <path d="M30 400 L30 140 Q30 20 150 15 Q270 20 270 140 L270 400 Z" fill="#e9e4da" stroke="#2b2118" stroke-width="10"/>
+   ${CELLS.map((d,i)=>`<path class="cell" data-i="${i}" tabindex="0" role="button" aria-label="창 ${i+1}번 칸" d="${d}" fill="${st.win[i]||'#f4f1ea'}"/>`).join('')}
+   <path d="M30 400 L30 140 Q30 20 150 15 Q270 20 270 140 L270 400 Z" fill="none" stroke="#2b2118" stroke-width="10"/>
+   <line x1="150" y1="180" x2="150" y2="400" stroke="#2b2118" stroke-width="8"/></svg>`;
+  $('#winBox').querySelectorAll('.cell').forEach(c=>{c.onclick=()=>paintCell(+c.dataset.i,c);keyAct(c);});
+  $('#noteText').value=st.note||'';winBusy=false;
+  if(!penColor)penColor=null;renderPal();renderTally();face(winM,'normal');
+  say(winB,st.dex.length?'공방의 창에 색을 입혀 보자. 네가 만든 색으로 칠해도 되고, 20색상환의 색을 써도 된단다. 난색과 한색을 둘 다 써 보거라.':'아직 만든 색이 없구나! 20색상환의 색으로 칠해도 되지만, 스텝을 먼저 해 보면 네 색으로 칠할 수 있단다.');}
+function palColors(){if(palMode==='mine'){const base=st.dex.map(e=>({hex:e.hex,name:e.name}));
+  return base.length?base:PAINTS.map(p=>({hex:p.hex,name:p.name}));}
+  return WHEEL.map(w=>({hex:w[1],name:w[0]})).concat([{hex:'#ffffff',name:'흰색'},{hex:'#8a8a8a',name:'회색'},{hex:'#151515',name:'검정'}]);}
+const gShort={'난색':'난','한색':'한','중성색':'중','무채색':'무'};
+function renderPal(){const cs=palColors();if(!penColor||(!cs.some(c=>c.hex===penColor)&&penColor!=='erase'))penColor=cs[0].hex;
+  $('#pal').innerHTML=cs.map(c=>{const g=groupOfHex(c.hex);return `<button style="background:${c.hex}" data-h="${c.hex}" title="${esc(c.name)} (${g})" class="${penColor===c.hex?'on':''}"><small>${gShort[g]}</small></button>`;}).join('')+
+    `<button class="eraser ${penColor==='erase'?'on':''}" data-h="erase" title="지우개"><small>지우개</small></button>`;
+  $('#pal').querySelectorAll('button').forEach(b=>b.onclick=()=>{penColor=b.dataset.h;sClick();renderPal();});
+  $('#palMine').classList.toggle('on',palMode==='mine');$('#palWheel').classList.toggle('on',palMode==='wheel');}
+$('#palMine').onclick=()=>{palMode='mine';renderPal();};$('#palWheel').onclick=()=>{palMode='wheel';renderPal();};
+function paintCell(i,el){const c=penColor==='erase'?null:penColor;st.win[i]=c;el.setAttribute('fill',c||'#f4f1ea');save();tone(880,.05,'triangle',.05);renderTally();}
+function groupOfHex(h){const e=st.dex.find(x=>x.hex===h);return e&&e.group?e.group:describe(h2rgb(h)).group;}
+function tally(){const t={'난색':0,'한색':0,'중성색':0,'무채색':0,empty:0};st.win.forEach(h=>{if(!h)t.empty++;else t[groupOfHex(h)]++;});return t;}
+let winBusy=false;
+function renderTally(){const t=tally();$('#tally').innerHTML=`<span class="w">난색 ${t['난색']}칸</span><span class="c">한색 ${t['한색']}칸</span><span>중성색 ${t['중성색']}칸</span><span>무채색 ${t['무채색']}칸</span><span>빈 칸 ${t.empty}</span>`;}
+$('#btnLight').onclick=()=>{const on=$('#winStage').classList.toggle('lit');$('#btnLight').textContent=on?'빛 끄기':'빛 비추기';if(on)tone(660,.4,'sine',.08,0,990);};
+$('#btnWinClear').onclick=()=>{if(!confirm('창의 색을 모두 지울까요?'))return;st.win=Array(27).fill(null);save();openWindow();};
+$('#btnWinServe').onclick=async()=>{if(winBusy)return;winBusy=true;const my=gen;setTimeout(()=>{winBusy=false;},1900);
+  face(winM,'observe');say(winB,'흠... 빛이 들어오면 어떻게 보일까...');sHmm();await sleep(1500);if(my!==gen)return;const t=tally();
+  if(t.empty>7){face(winM,'cough');sCough();say(winB,`<span class="big"><span class="cough-word">콜록콜록!</span> 빈 칸이 ${t.empty}개나 남았잖니!</span>창을 조금 더 채워 보렴. (빈 칸 7개 이하)`,'cough');setTimeout(()=>face(winM,'normal'),1600);return;}
+  if(t['난색']<3||t['한색']<3){face(winM,'cough');sCough();
+    say(winB,`<span class="big"><span class="cough-word">콜록콜록!</span> ${t['난색']<3&&t['한색']<3?'난색도 한색도 부족해!':t['난색']<3?'난색이 부족해!':'한색이 부족해!'}</span>난색과 한색을 각각 3칸 이상 칠해야 두 느낌을 비교할 수 있지. 팔레트의 <b>난</b>, <b>한</b> 표시를 보거라.`,'cough');setTimeout(()=>face(winM,'normal'),1600);return;}
+  face(winM,'happy');sYay();confetti();$('#winStage').classList.add('lit');$('#btnLight').textContent='빛 끄기';
+  say(winB,`<span class="big">허허, 아름다운 창이로구나!</span>난색 ${t['난색']}칸, 한색 ${t['한색']}칸이구나. 빛을 비춰 놓고 잘 보거라.<br>난색으로 칠한 곳과 한색으로 칠한 곳은 <b>온도</b>, <b>거리(가까워 보이나, 멀어 보이나)</b>, <b>기분</b>이 어떻게 다르니? 아래 메모에 적어 두고 활동지 ⑤번에 옮겨 쓰렴.`,'happy');
+  if(!st.done.win){st.done.win=true;save();}$('#noteText').focus({preventScroll:true});};
+$('#noteText').addEventListener('input',e=>{st.note=e.target.value;save();});
+
+/* =========================================================
+   엔딩
+   ========================================================= */
+const endM=mount('endMaster');
+async function openEnding(){show('ending');const my=gen;st.done.ending=true;save();
+  $('#endScene').innerHTML=shopsSVG('타향물감');face(endM,'observe');say($('#endBubble'),'어디 보자... 우리 색이 소문이 났다던데...','');
+  await sleep(1800);if(my!==gen)return;const sign=$('#endScene .rival-sign'),txt=$('#endScene .rival-txt');
+  sign.animate([{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:350,fill:'forwards'}).onfinish=()=>{txt.textContent='타향빵집';txt.setAttribute('fill','#b0691f');$('#endScene .rv-roof').setAttribute('fill','#c9772b');$('#endScene .rv-wall').setAttribute('fill','#f7e3c4');
+    sign.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:350,fill:'forwards'});};
+  sign.style.transformOrigin='470px 113px';sign.style.transformBox='view-box';
+  await sleep(900);if(my!==gen)return;face(endM,'happy');sYay();confetti();
+  const muddy=st.dex.length?st.dex.reduce((a,b)=>b.C<a.C?b:a):null;
+  say($('#endBubble'),`<span class="big">허허허! 타향물감이 빵집이 되었구나!</span>${st.name?esc(st.name)+', ':''}이제 너도 어엿한 <b>색채의 연금술사</b>다.<br>지금까지 만든 색은 <b>${st.dex.length}가지</b>${muddy?`, 그중 가장 탁한 색은 <b>${esc(muddy.name)}</b>(${recipeTxt(muddy.recipe)})`:''}이었지.<br><small>활동지 4번을 다시 확인하고, 스스로 평가도 해 보렴.</small>`,'happy');}
+$('#endDex').onclick=openDex;$('#endMap').onclick=openMap;
+
+/* 시작 */
+updDex();updSound();show('title');
+</script>
+</body>
+</html>
