@@ -131,7 +131,7 @@ main{max-width:1080px;margin:0 auto;padding:14px 14px 40px}
 .sample{display:flex;gap:10px;align-items:center}
 .sample .sw{width:86px;height:86px;border-radius:16px;border:3px solid var(--ink);box-shadow:inset 0 -8px 0 rgba(0,0,0,.12)}
 .sample .lbl{font-size:13px;color:var(--sub)}
-.master-box{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.master-box{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:start}
 .lab-right{display:flex;flex-direction:column;gap:12px}
 .pot-area{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
 .cauldron{width:100%;max-width:300px;margin:0 auto;display:block}
@@ -541,37 +541,56 @@ const sHmm=()=>{tone(220,.25,'sine',.06,0,260);tone(260,.3,'sine',.06,.3,230);};
 /* =========================================================
    그림 (SVG)
    ========================================================= */
-function masterSVG(){return `<svg class="master st-normal" viewBox="0 0 200 230" role="img" aria-label="스승님">
+function masterSVG(){return `<svg class="master st-normal" viewBox="0 0 200 232" role="img" aria-label="스승님">
 <g class="m-all">
- <path d="M38 232 Q44 176 100 168 Q156 176 162 232 Z" fill="#5b3a8c"/>
- <path d="M80 171 L100 196 L120 171 Z" fill="#f3e6c8"/>
- <path d="M64 232 L72 198 L128 198 L136 232 Z" fill="#8a4a0e"/>
- <circle cx="84" cy="212" r="4" fill="#e0242e"/><circle cx="98" cy="220" r="3.5" fill="#f8d71b"/><circle cx="114" cy="210" r="4" fill="#1a6fc0"/><circle cx="122" cy="222" r="3" fill="#1e9a4d"/>
- <circle cx="50" cy="122" r="10" fill="#efc29b"/><circle cx="150" cy="122" r="10" fill="#efc29b"/>
- <circle cx="100" cy="118" r="50" fill="#f5cfa8"/>
- <circle class="m-sick" cx="100" cy="118" r="50" fill="#8fc26a" opacity=".38"/>
- <circle class="m-cheek" cx="70" cy="136" r="9" fill="#f29b9b" opacity=".5"/><circle class="m-cheek" cx="130" cy="136" r="9" fill="#f29b9b" opacity=".5"/>
- <path d="M66 97 Q80 88 92 96" stroke="#f4f1ea" stroke-width="7" fill="none" stroke-linecap="round"/>
- <path d="M108 96 Q120 88 134 97" stroke="#f4f1ea" stroke-width="7" fill="none" stroke-linecap="round"/>
- <g class="e-normal" fill="#2b1d12"><circle cx="80" cy="113" r="4.5"/><circle cx="120" cy="113" r="4.5"/></g>
- <g class="e-happy" stroke="#2b1d12" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M72 116 Q80 106 88 116"/><path d="M112 116 Q120 106 128 116"/></g>
- <g class="e-cough" stroke="#2b1d12" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M74 107 L86 113 L74 119"/><path d="M126 107 L114 113 L126 119"/></g>
- <g class="e-observe" fill="#2b1d12"><circle cx="80" cy="114" r="3"/><circle cx="120" cy="112" r="8"/><circle cx="123" cy="109" r="2.5" fill="#fff"/></g>
- <g stroke="#5a3a1e" stroke-width="3" fill="rgba(255,255,255,.25)"><circle cx="80" cy="113" r="14"/><circle cx="120" cy="113" r="14"/><path d="M94 112 Q100 108 106 112" fill="none"/></g>
- <ellipse cx="100" cy="129" rx="8" ry="7" fill="#e9a984"/>
- <path d="M100 138 C90 130 70 131 59 143 C72 148 88 148 100 142 C112 148 128 148 141 143 C130 131 110 130 100 138 Z" fill="#f4f1ea" stroke="#d6cfc0" stroke-width="1.5"/>
- <path class="mo-normal" d="M93 152 Q100 157 107 152" stroke="#6b2a22" stroke-width="3" fill="none" stroke-linecap="round"/>
- <path class="mo-happy" d="M87 149 Q100 168 113 149 Z" fill="#b3343a"/>
- <ellipse class="mo-cough" cx="100" cy="153" rx="6" ry="7.5" fill="#5a1f22"/>
- <path class="mo-observe" d="M94 152 Q100 150 106 153" stroke="#6b2a22" stroke-width="3" fill="none" stroke-linecap="round"/>
- <path d="M80 155 Q100 178 120 155 Q100 164 80 155 Z" fill="#f4f1ea"/>
- <g class="m-hat"><path d="M46 86 Q100 72 154 86 L122 32 Q108 2 90 6 Q100 18 82 32 Z" fill="#4a2e7a"/>
-  <path d="M52 80 Q100 66 148 80 L146 88 Q100 76 54 88 Z" fill="#d9a441"/>
-  <ellipse cx="100" cy="88" rx="62" ry="11" fill="#3b2363"/>
-  <path d="M100 38 l4 9 10 1 -8 6 3 10 -9 -5 -9 5 3 -10 -8 -6 10 -1 z" fill="#f8d71b"/></g>
- <g class="m-mag"><circle cx="120" cy="113" r="21" stroke="#c9962e" stroke-width="5" fill="#bfe3ff" fill-opacity=".35"/><path d="M135 128 L162 160" stroke="#6b3f1f" stroke-width="9" stroke-linecap="round"/></g>
- <g class="m-puff" fill="#d9dccf"><circle cx="128" cy="150" r="8"/><circle cx="142" cy="142" r="10"/><circle cx="158" cy="130" r="12"/></g>
- <g class="m-spark" fill="#f8c81b"><path d="M30 60 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/><path d="M168 56 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/><path d="M172 150 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
+ <path d="M26 234 Q30 190 100 184 Q170 190 174 234 Z" fill="#5b3a8c"/>
+ <path d="M62 234 Q64 206 72 192 L100 214 L128 192 Q136 206 138 234 Z" fill="#4a2e7a"/>
+ <path d="M70 190 L100 216 L130 190" stroke="#d9a441" stroke-width="6" fill="none" stroke-linejoin="round"/>
+ <path d="M72 234 L72 206 M128 234 L128 206" stroke="#d9a441" stroke-width="4"/>
+ <circle cx="100" cy="220" r="9" fill="#d9a441" stroke="#8a5a12" stroke-width="2"/>
+ <circle cx="97" cy="217" r="2.6" fill="#e0242e"/><circle cx="103" cy="217" r="2.6" fill="#f8d71b"/><circle cx="100" cy="222" r="2.6" fill="#1a6fc0"/>
+ <path d="M44 214 l2 4 4 1 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -1z M152 208 l2 4 4 1 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -1z" fill="#f8d71b"/>
+ <circle cx="38" cy="126" r="13" fill="#f6b98c"/><circle cx="162" cy="126" r="13" fill="#f6b98c"/>
+ <path d="M34 126 Q38 118 43 124" stroke="#e0956a" stroke-width="2.5" fill="none"/><path d="M166 126 Q162 118 157 124" stroke="#e0956a" stroke-width="2.5" fill="none"/>
+ <path d="M100 70 C140 70 160 92 161 122 C164 162 146 196 100 196 C54 196 36 162 39 122 C40 92 60 70 100 70 Z" fill="#fde3c6"/>
+ <path class="m-sick" d="M100 70 C140 70 160 92 161 122 C164 162 146 196 100 196 C54 196 36 162 39 122 C40 92 60 70 100 70 Z" fill="#8fc26a" opacity=".38"/>
+ <path d="M38 124 C34 98 50 80 76 76 L76 88 C60 92 50 104 49 126 Z" fill="#6b3a1e"/>
+ <path d="M162 124 C166 98 150 80 124 76 L124 88 C140 92 150 104 151 126 Z" fill="#6b3a1e"/>
+ <path d="M76 80 Q100 76 124 80 L112 86 L100 98 L88 86 Z" fill="#6b3a1e"/>
+ <path d="M55 120 Q48 142 60 160" stroke="#efc9a6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <path d="M145 120 Q152 142 140 160" stroke="#efc9a6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <ellipse cx="64" cy="138" rx="15" ry="10.5" fill="#f6a39b" opacity=".85"/><ellipse cx="136" cy="138" rx="15" ry="10.5" fill="#f6a39b" opacity=".85"/>
+ <g transform="translate(0 -5)" class="e-normal" fill="#2b1608" stroke="#3b2212" stroke-linecap="round">
+  <path d="M70 104 Q80 98 91 104" stroke-width="6" fill="none"/><path d="M109 104 Q120 98 130 104" stroke-width="6" fill="none"/>
+  <ellipse cx="81" cy="115" rx="3.4" ry="4.6" stroke="none"/><ellipse cx="119" cy="115" rx="3.4" ry="4.6" stroke="none"/></g>
+ <g transform="translate(0 -5)" class="e-happy" stroke="#3b2212" stroke-linecap="round" fill="none">
+  <path d="M70 99 Q80 92 91 99" stroke-width="6"/><path d="M109 99 Q120 92 130 99" stroke-width="6"/>
+  <path d="M74 117 Q81 107 88 117" stroke-width="3.5"/><path d="M112 117 Q119 107 126 117" stroke-width="3.5"/></g>
+ <g transform="translate(0 -5)" class="e-cough" stroke="#3b2212" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M70 105 L91 99" stroke-width="6"/><path d="M130 105 L109 99" stroke-width="6"/>
+  <path d="M74 109 L88 115 L74 121" stroke-width="3.5"/><path d="M126 109 L112 115 L126 121" stroke-width="3.5"/></g>
+ <g transform="translate(0 -5)" class="e-observe" fill="#2b1608" stroke="#3b2212" stroke-linecap="round">
+  <path d="M70 106 L91 104" stroke-width="6" fill="none"/><path d="M108 98 Q119 88 131 96" stroke-width="6" fill="none"/>
+  <ellipse cx="81" cy="116" rx="3" ry="3.6" stroke="none"/><circle cx="119" cy="114" r="7.5" stroke="none"/><circle cx="121.5" cy="111.5" r="2.4" fill="#fff" stroke="none"/></g>
+ <g transform="translate(100 140) scale(1.1) translate(-100 -132)"><path d="M100 112 C117 112 123 124 121 137 C119 147 109 150 100 150 C91 150 81 147 79 137 C77 124 83 112 100 112 Z" fill="#f7931e"/>
+ <ellipse cx="93" cy="123" rx="6.5" ry="4.5" fill="#ffc373" opacity=".85"/></g>
+ <path transform="translate(0 6)" class="mo-normal" d="M83 169 Q100 157 117 169" stroke="#8b2a1e" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+ <path transform="translate(0 6)" class="mo-normal" d="M94 180 Q100 183 106 180" stroke="#e4b892" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <g class="mo-happy" transform="translate(0 6)"><path d="M74 154 Q100 151 126 154 Q124 184 100 186 Q76 184 74 154 Z" fill="#9e1f1a"/>
+  <path d="M84 176 Q100 168 116 176 Q110 185 100 185 Q90 185 84 176 Z" fill="#e8505b"/></g>
+ <g class="mo-cough" transform="translate(0 6)"><path d="M80 174 Q86 156 100 157 Q114 156 120 174 Q110 168 100 169 Q90 168 80 174 Z" fill="#7a1a16"/>
+  <path d="M88 166 Q100 160 112 166" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+ <ellipse class="mo-observe" cx="100" cy="172" rx="5" ry="4" fill="#8b2a1e"/>
+ <g class="m-hat">
+  <path d="M46 82 Q100 66 154 82 L122 26 Q110 -2 88 2 Q101 14 85 26 Z" fill="#4a2e7a"/>
+  <path d="M56 74 Q100 60 144 74 L148 82 Q100 68 52 82 Z" fill="#d9a441"/>
+  <ellipse cx="100" cy="83" rx="66" ry="11" fill="#3b2363"/>
+  <text x="100" y="58" text-anchor="middle" font-family="Jua,sans-serif" font-size="13" fill="#fff">고향물감</text>
+  <path d="M101 18 l3.5 7.5 8 1 -6 5.5 1.6 8 -7.1 -4 -7.1 4 1.6 -8 -6 -5.5 8 -1 z" fill="#f8d71b"/>
+  <circle cx="72" cy="66" r="2" fill="#f8d71b"/><circle cx="130" cy="44" r="1.8" fill="#f8d71b"/></g>
+ <g class="m-mag"><circle cx="119" cy="109" r="20" stroke="#c9962e" stroke-width="5" fill="#bfe3ff" fill-opacity=".3"/><path d="M134 129 L162 162" stroke="#6b3f1f" stroke-width="9" stroke-linecap="round"/></g>
+ <g class="m-puff" fill="#d9dccf"><circle cx="130" cy="170" r="8"/><circle cx="146" cy="160" r="10"/><circle cx="164" cy="148" r="12"/></g>
+ <g class="m-spark" fill="#f8c81b"><path d="M24 70 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/><path d="M174 64 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/><path d="M178 160 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
 </g></svg>`;}
 function mount(id){const el=document.getElementById(id);el.innerHTML=masterSVG();return el.querySelector('svg');}
 function face(svg,s){svg.classList.remove('st-normal','st-happy','st-cough','st-observe');void svg.getBBox;svg.classList.add('st-'+s);}
