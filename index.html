@@ -641,7 +641,7 @@ function shopsSVG(rival,id){return `<svg class="shops" viewBox="0 0 640 220" ${i
 const $=s=>document.querySelector(s);
 const SCREENS=['title','story','map','lab','wheel','window','ending'];
 let gen=0; /* 화면이 바뀔 때마다 증가: 진행 중이던 비동기 연출을 취소하는 데 쓴다 */
-function show(name){gen++;SCREENS.forEach(n=>$('#scr-'+n).classList.toggle('hidden',n!==name));window.scrollTo({top:0,behavior:'smooth'});bgm(BGM_OF[name]||null);if(name==='lab'||name==='wheel'||name==='window')sJingle();}
+function show(name){gen++;navRecord(name);SCREENS.forEach(n=>$('#scr-'+n).classList.toggle('hidden',n!==name));window.scrollTo({top:0,behavior:'smooth'});bgm(BGM_OF[name]||null);if(name==='lab'||name==='wheel'||name==='window')sJingle();}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
 function confetti(){const cs=['#e0242e','#f8d71b','#1e9a4d','#1a6fc0','#6b3c9c','#f07d1f'];for(let i=0;i<40;i++){const c=document.createElement('i');c.className='confetti';
   c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];c.style.animationDelay=Math.random()*.6+'s';c.style.animationDuration=1.6+Math.random()*1.4+'s';
@@ -650,6 +650,22 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function say(el,html,mood){el.className='bubble'+(mood?' '+mood:'');el.innerHTML=html;}
 function modal(html){$('#modalBox').innerHTML=html;$('#modal').classList.remove('hidden');}
 function closeModal(){$('#modal').classList.add('hidden');}
+/* 뒤로가기: 브라우저·휴대폰·마우스 뒤로가기를 누르면 이전 게임 화면으로 돌아간다 (처음 화면에서 누르면 원래대로 페이지를 떠남) */
+let navRestoring=false,navCur=null,navState=null;
+function navRecord(name){let L=null;try{L=lab}catch(e){}
+  const s={ca:1,scr:name,mode:L?L.mode:null,step:L?L.step:null};
+  if(navRestoring){navCur=name;navState=s;return;}
+  try{if(navCur===null||navCur===name||navCur==='story')history.replaceState(s,'');else history.pushState(s,'');}catch(e){}
+  navCur=name;navState=s;}
+window.addEventListener('popstate',e=>{const M=$('#modal');
+  if(!M.classList.contains('hidden')&&!M.dataset.lock){closeModal();try{history.pushState(navState,'');}catch(err){}return;}
+  if(!M.classList.contains('hidden')){closeModal();M.dataset.lock='';}
+  const s=e.state&&e.state.ca?e.state:{scr:'title'};navRestoring=true;
+  try{switch(s.scr){case 'story':startStory();break;case 'map':openMap();break;
+    case 'lab':if(s.mode==='free')openFree();else openStep(s.step||0);break;
+    case 'wheel':openWheel();break;case 'window':openWindow();break;case 'ending':openEnding();break;default:show('title');}}
+  finally{navRestoring=false;}});
+
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!$('#modal').dataset.lock)closeModal();});
 function updDex(){$('#dexCount').textContent=st.dex.length;}
 function updSound(){$('#toggleSound').textContent=st.sound?'소리 켬':'소리 끔';}
@@ -883,13 +899,13 @@ function openDex(){const list=[...st.dex];if(dexSort==='muddy')list.sort((a,b)=>
 $('#openDex').onclick=()=>{sClick();openDex();};
 
 /* 스승님의 질문 */
-function showQuiz(qs,done){let i=0;$('#modal').dataset.lock='1';
+function showQuiz(qs,done){let i=0;const qg=gen;$('#modal').dataset.lock='1';
   const draw=()=>{const q=qs[i];modal(`<h2>스승님의 질문 ${qs.length>1?`(${i+1}/${qs.length})`:''}</h2><div class="quiz-q"><div id="quizMaster"></div><div><div class="bubble" id="quizBubble">${q.q}</div></div></div>
     <div class="quiz-opts">${q.opts.map((o,k)=>`<button data-k="${k}">${o}</button>`).join('')}</div>`);
     const m=mount('quizMaster');let busy=false;
     $('#modalBox').querySelectorAll('.quiz-opts button').forEach(b=>b.onclick=async()=>{if(busy)return;const k=+b.dataset.k;
       if(k===q.a){busy=true;b.classList.add('right');face(m,'happy');sYay();say($('#quizBubble'),`<span class="big">옳거니!</span>${q.why}`,'happy');
-        await sleep(2600);i++;if(i<qs.length)draw();else{closeModal();$('#modal').dataset.lock='';done&&done();}}
+        await sleep(2600);if(qg!==gen)return;i++;if(i<qs.length)draw();else{closeModal();$('#modal').dataset.lock='';done&&done();}}
       else{b.classList.add('wrong');face(m,'cough');sCough();say($('#quizBubble'),`<span class="big"><span class="cough-word">콜록콜록!</span> 다시 생각해 보거라.</span>${q.q}`,'cough');setTimeout(()=>face(m,'normal'),1600);}});};
   draw();}
 
